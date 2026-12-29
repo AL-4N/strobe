@@ -1,6 +1,7 @@
 import type * as THREE from 'three';
 import { ForceLayer } from '../stage/arrows.ts';
 import type { Stage } from '../stage/stage.ts';
+import { pickCopies, poseOf, type Copy } from '../stage/copies.ts';
 import { Strobe } from '../stage/strobe.ts';
 import type { Force } from './forces.ts';
 import type { Bounds, Control, Level, LevelScene, Look, Readout, Result, Step, Values } from './types.ts';
@@ -28,6 +29,8 @@ export interface Rig<S, V> {
   forces?(state: S, values: V): Force[];
   /** Objects that leave strobe copies behind. */
   trail?: THREE.Mesh[];
+  /** How many runs stay on screen. Leave it at 1 unless different settings take clearly different paths. */
+  runs?: number;
   drag?(point: { x: number; y: number }, values: V): Partial<V>;
   /** Close-ups for "Why it works", by name. */
   views: Record<string, (state: S, values: V, t: number) => Look>;
@@ -35,7 +38,7 @@ export interface Rig<S, V> {
 
 interface Spec<S, K extends Knobs> extends Omit<Level, 'controls' | 'steps' | 'build'> {
   controls: K;
-  /** Seconds of physics between strobe copies. */
+  /** Shortest time between strobe copies, in seconds of physics. Slow or large objects get a multiple of it. */
   every?: number;
   /** Seconds of physics shown per second of watching. Above 1 is sped up. */
   pace?: number;
@@ -68,6 +71,7 @@ class Show<S, K extends Knobs> implements LevelScene {
   private values!: Of<K>;
   private plan!: Plan<S>;
   private t = 0;
+  private copies: Copy[] = [];
   private shots = 0;
   private playing = false;
 
@@ -75,7 +79,7 @@ class Show<S, K extends Knobs> implements LevelScene {
     this.spec = spec;
     this.done = done;
     this.rig = spec.rig(stage);
-    this.strobes = (this.rig.trail ?? []).map((mesh) => new Strobe(stage.props, mesh, stage.paper, 2));
+    this.strobes = (this.rig.trail ?? []).map((mesh) => new Strobe(stage.props, mesh, stage.paper, this.rig.runs ?? 1));
     this.layer = new ForceLayer(stage.props);
     this.layer.visible = false;
     this.set(Object.fromEntries(Object.entries(spec.controls).map(([id, { start }]) => [id, start])));
@@ -93,24 +97,22 @@ class Show<S, K extends Knobs> implements LevelScene {
   run() {
     this.t = this.shots = 0;
     this.playing = true;
+    if (!this.strobes.length) return;
+    const { time } = this.plan;
+    // An egg that cracks is hidden by the end, but its shell still needs the space.
+    const end = this.poses(time).map(({ pose }) => pose);
+    this.copies = pickCopies((t) => this.poses(t).map(({ pose, shown }) => (shown ? pose : undefined)), end, time, this.spec.every ?? 0.1);
     for (const strobe of this.strobes) strobe.begin();
   }
 
   update(dt: number) {
     if (!this.playing) return false;
-    const { pace = 1, every = 0.1 } = this.spec;
     const end = this.plan.time;
     // A tab that was in the background can report a huge dt. Don't skip the run.
-    this.t = Math.min(end, this.t + Math.min(dt, 0.1) * pace);
-    if (this.strobes.length) {
-      for (; this.shots * every <= this.t + 1e-9; this.shots++) {
-        this.draw(this.shots * every);
-        this.rig.trail!.forEach((mesh, i) => {
-          if (!mesh.visible) return;
-          mesh.updateWorldMatrix(true, false);
-          this.strobes[i]!.expose(mesh, mesh.matrixWorld);
-        });
-      }
+    this.t = Math.min(end, this.t + Math.min(dt, 0.1) * (this.spec.pace ?? 1));
+    for (; this.shots < this.copies.length && this.copies[this.shots]!.t <= this.t + 1e-9; this.shots++) {
+      const { object, pose } = this.copies[this.shots]!;
+      this.strobes[object]!.add(pose);
     }
     this.draw(this.t);
     if (this.t >= end) {
@@ -154,6 +156,15 @@ class Show<S, K extends Knobs> implements LevelScene {
     const mark = this.plan.marks?.[name];
     if (mark === undefined) throw new Error(`No moment called ${name}`);
     return Math.min(1, mark / this.plan.time);
+  }
+
+  /** Where each trailing object is at a moment, and whether it can be seen. */
+  private poses(t: number) {
+    this.draw(t);
+    return this.rig.trail!.map((mesh) => {
+      mesh.updateWorldMatrix(true, false);
+      return { pose: poseOf(mesh, mesh.matrixWorld), shown: mesh.visible };
+    });
   }
 
   private draw(t: number) {

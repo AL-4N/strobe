@@ -15,7 +15,7 @@
 A photographer's studio. Each unit is shot on its own roll of colored paper, with models in timber, enamel and brass.
 
 - The paper is the color. Interface elements are ink or white, laid straight on it.
-- The strobe trail is the signature. Earlier attempts fade toward the paper so runs can be compared.
+- The strobe trail is the signature. Copies are always equal time steps apart and never overlap. Slow or large objects get a longer step instead. Where runs take different paths, earlier ones stay and fade toward the paper so they can be compared.
 - **Never flash the screen.** Real strobe lights can trigger seizures. Exposures only ever add a still object.
 - Type is Gabarito. Symbols and equations are STIX Two, the typeface physics journals use.
 - On the map, a longer paper means a bigger share of the exam. Every sheet has the same extra length at the top for its cards.

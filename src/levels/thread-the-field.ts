@@ -153,6 +153,7 @@ export default defineLevel({
       });
     return {
       trail: [bead],
+      runs: 2,
       bounds: { left: -1.1, right: 7.9, bottom: -0.7, top: 4.5 },
       draw({ x, y }, { charge, height }) {
         bead.position.set(x, y, 0);

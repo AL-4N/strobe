@@ -10,7 +10,7 @@ const SHOW = { blue: 1.5, red: 3, start: 12 };
 export default defineLevel({
   id: 'meet-in-the-middle',
   title: 'Meet in the middle',
-  brief: 'Both carts leave at the same moment and keep a steady speed. Make their noses touch at the flag. There’s a copy every half second.',
+  brief: 'Both carts leave at the same moment and keep a steady speed. Make their noses touch at the flag. The wider the gap between copies, the faster the cart.',
   verb: 'Go',
   overlayLabel: 'Velocity arrows',
   controls: {

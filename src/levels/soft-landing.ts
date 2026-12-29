@@ -9,7 +9,8 @@ const EGG = 0.06;
 const WEIGHT = EGG * G;
 const BREAKS = 25;
 const PAD = 1.15;
-const TALL = 0.27;
+/** Half the egg's height as drawn. */
+const TALL = 0.18;
 const SHOW = { height: 3, give: 0.2 };
 
 /** Average push needed to stop something that fell `height` within a distance `give`. */
@@ -21,7 +22,6 @@ export default defineLevel({
   brief: 'An eggshell cracks at 25 newtons. Set how far the cushion sinks, and bring the egg down whole.',
   verb: 'Drop',
   overlayLabel: 'Force arrows',
-  every: 0.08,
   pace: 0.5,
   controls: {
     height: { label: 'Drop height', symbol: 'h', unit: 'm', min: 0.5, max: 3, step: 0.1, start: 2 },
@@ -107,7 +107,7 @@ export default defineLevel({
     table(stage, -1.9, 7.6, { light: 6.9, height: 3.3 });
     const profile = Array.from({ length: 25 }, (_, i): [number, number] => {
       const a = (i / 24) * Math.PI;
-      return [0.2 * Math.sin(a) * (1 + 0.13 * Math.cos(a)), 0.27 - 0.27 * Math.cos(a)];
+      return [0.74 * TALL * Math.sin(a) * (1 + 0.13 * Math.cos(a)), TALL - TALL * Math.cos(a)];
     });
     const shell = paint('#fbeedb', 0.4);
     const egg = turned(profile, shell);
@@ -115,6 +115,8 @@ export default defineLevel({
     const half = paint('#fbeedb', 0.4);
     half.side = THREE.DoubleSide;
     const [low, high] = [turned(profile.slice(0, 13), half), turned(profile.slice(12), half)];
+    // Laid out for an egg 0.54 tall, then scaled to match this one.
+    for (const part of [low, high]) part.scale.setScalar(0.27 / TALL);
     low.position.set(-0.24, 0.02, 0.1);
     low.rotation.z = 0.5;
     high.position.set(0.34, 0.1, 0);
@@ -123,6 +125,7 @@ export default defineLevel({
     const yolk = prop(new THREE.SphereGeometry(0.15, 32, 20), paint('#f7b32b', 0.15), 0.02, 0.05, 0.1);
     yolk.scale.y = 0.55;
     cracked.add(low, high, white, yolk);
+    cracked.scale.setScalar(TALL / 0.27);
     const cushion = block(1.5, 1, 1.4, paint(COBALT, 0.95));
     const frame = [-0.95, 0.95].map((x) => post(x, -0.75, 0, PAD + 3.1, 0.03, metal(BRASS)));
     const line = block(1.9, 0.03, 0.03, metal(BRASS), 0, 0, -0.75);

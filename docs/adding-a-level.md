@@ -30,6 +30,7 @@
 | `bounds` | What must stay in view, in metres. |
 | `views` | Close-ups for the walkthrough, by name. |
 | `forces`, `trail`, `drag` | Optional: arrows for the extra layer, objects that leave strobe copies, and dragging in the scene. |
+| `runs` | Optional: how many runs keep their copies on screen. Leave it at 1 unless different settings take clearly different paths. |
 
 Because the plan can give any moment, a run can be played, paused, dragged through by hand and tested without any extra work.
 

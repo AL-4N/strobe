@@ -22,7 +22,7 @@ const EASE = 1.2;
 const RUN_UP = 1.5;
 const FLOOR_GAP = 0.5;
 const BENCH_THICKNESS = 0.3;
-const EXPOSURE = 0.1;
+const EXPOSURE = 0.2;
 /** The track crosses itself, so it shifts sideways by this much either way. */
 const SIDE_STEP = 0.23;
 /** Arrow length in metres when the normal force equals the sled's weight. */
@@ -217,7 +217,7 @@ class Scene implements LevelScene {
 
     this.sled = sledWithRider();
     this.world.add(this.sled);
-    this.strobe = new Strobe(this.world, this.sled, stage.paper, 2);
+    this.strobe = new Strobe(this.world, this.sled, stage.paper, 1);
     this.pushes = new Arrows(this.world, INK, 121, 0.03);
     this.overlay(false);
     this.rest();

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { overlaps, poseOf, type Pose } from '../stage/copies.ts';
 import type { Stage } from '../stage/stage.ts';
 import { toMathML } from '../ui/math.ts';
 import { levels } from './catalogue.ts';
@@ -37,6 +38,22 @@ function* settings(level: Level): Generator<Values> {
   }
 }
 
+/** Every strobe copy on screen, sorted by the object it copies. */
+function copiesIn(props: THREE.Group) {
+  const found = new Map<string, Pose[]>();
+  props.traverse((mesh) => {
+    if (!(mesh instanceof THREE.InstancedMesh) || mesh.name !== 'copies') return;
+    const poses = found.get(mesh.userData.of) ?? [];
+    for (let i = 0; i < mesh.count; i++) {
+      const matrix = new THREE.Matrix4();
+      mesh.getMatrixAt(i, matrix);
+      if (matrix.getMaxScaleOnAxis() > 0) poses.push(poseOf(mesh, matrix));
+    }
+    found.set(mesh.userData.of, poses);
+  });
+  return [...found.values()];
+}
+
 const finite = ({ focus, forces }: Look) => [focus.left, focus.right, focus.bottom, focus.top, ...forces.flatMap(({ x, y, by }) => [x, y, ...by])].every(Number.isFinite);
 
 describe.each(Object.values(levels).map((entry) => [entry.id, entry] as const))('%s', (_, entry) => {
@@ -72,7 +89,8 @@ describe.each(Object.values(levels).map((entry) => [entry.id, entry] as const))(
 
   it('plays to the end and says what happened', () => {
     const results: Result[] = [];
-    const scene = level.build(fakeStage(), (result) => results.push(result));
+    const stage = fakeStage();
+    const scene = level.build(stage, (result) => results.push(result));
     scene.overlay(true);
     for (const pick of ['start', 'min', 'max'] as const) {
       const values = Object.fromEntries(level.controls.map((control) => [control.id, control[pick]]));
@@ -88,6 +106,11 @@ describe.each(Object.values(levels).map((entry) => [entry.id, entry] as const))(
         expect(Number.isFinite(amount)).toBe(true);
       }
       expect(Object.values(scene.drag({ x: 1, y: 1 })).every(Number.isFinite)).toBe(true);
+      // Runs follow one another here, so this also catches a new run piling onto the last one.
+      for (const poses of copiesIn(stage.props)) {
+        const merged = poses.flatMap((pose, i) => poses.slice(i + 1).filter((other) => overlaps(pose, other)));
+        expect(merged.length, `${pick}: copies that run into each other`).toBe(0);
+      }
     }
     expect(results).toHaveLength(3);
   });
