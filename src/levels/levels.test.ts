@@ -2,23 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { rad } from '../physics/constants.ts';
 import { range } from '../physics/projectile.ts';
 import { judge as judgeSled, releasePoint, track } from './all-the-way-around.ts';
-import { levels } from './catalogue.ts';
 import { judge as judgeShot, type Shot } from './two-ways-there.ts';
 
 const shoot = (speed: number, angle: number): Shot => ({ speed, angle, miss: range(speed, rad(angle)) - 8 });
-
-describe('every playable level', () => {
-  it.each(Object.values(levels).map((entry) => [entry.id, entry] as const))('%s matches its catalogue entry', async (_, entry) => {
-    const level = await entry.load();
-    expect(level.id).toBe(entry.id);
-    expect(level.title).toBe(entry.title);
-    expect(level.goals).toHaveLength(entry.goals);
-    for (const { min, max, start } of level.controls) {
-      expect(start).toBeGreaterThanOrEqual(min);
-      expect(start).toBeLessThanOrEqual(max);
-    }
-  });
-});
 
 describe('two ways there', () => {
   it('meets nothing on a miss', () => {

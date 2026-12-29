@@ -39,11 +39,17 @@ export class Strobe {
     this.shots.forEach((shot, age) => (shot.fade.value = age === 0 ? 0 : 0.42 + 0.2 * age));
   }
 
-  expose(object: THREE.Object3D) {
+  /** Hides every run, for close-ups. */
+  set visible(on: boolean) {
+    for (const { mesh } of this.shots) mesh.visible = on;
+  }
+
+  /** Pass `matrix` when the object sits in a group that the trail does not. */
+  expose(object: THREE.Object3D, matrix?: THREE.Matrix4) {
     const { mesh } = this.shots[0]!;
     if (mesh.count >= mesh.instanceMatrix.count) return;
     object.updateMatrix();
-    mesh.setMatrixAt(mesh.count++, object.matrix);
+    mesh.setMatrixAt(mesh.count++, matrix ?? object.matrix);
     mesh.instanceMatrix.needsUpdate = true;
   }
 }

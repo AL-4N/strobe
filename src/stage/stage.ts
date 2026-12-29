@@ -44,6 +44,8 @@ export class Stage {
   private last = 0;
   private bounds: () => Bounds = () => ({ left: -5, right: 5, bottom: 0, top: 5 });
   private update: (dt: number) => boolean = () => false;
+  /** Called after each frame is drawn, to move page elements that follow the scene. */
+  drawn: () => void = () => {};
 
   constructor() {
     this.canvas = this.studio.canvas;
@@ -87,6 +89,7 @@ export class Stage {
     this.resizer.disconnect();
     this.canvas.remove();
     this.update = () => false;
+    this.drawn = () => {};
     strike(this.props);
   }
 
@@ -137,6 +140,12 @@ export class Stage {
     return { x: hit?.x ?? 0, y: hit?.y ?? 0 };
   }
 
+  /** Where a point in the z = 0 plane shows up, in CSS pixels from the canvas corner. */
+  toScreen(x: number, y: number) {
+    const seen = new THREE.Vector3(x, y, 0).project(this.camera);
+    return { left: ((seen.x + 1) / 2) * this.size.width, top: ((1 - seen.y) / 2) * this.size.height };
+  }
+
   private tick(now: number) {
     const dt = this.last ? (now - this.last) / 1000 : 0;
     this.last = now;
@@ -144,6 +153,7 @@ export class Stage {
     if (!this.stale) return;
     this.stale = this.moveCamera(dt);
     this.studio.renderer.render(this.scene, this.camera);
+    this.drawn();
   }
 
   /** Eases toward the framing the level and player want. Returns true until it gets there. */
@@ -159,7 +169,7 @@ export class Stage {
 
     // Measuring stands the scene on the bottom of the free area, so spare height
     // becomes sky. Walking around turns about its middle.
-    const lift = want.turn / 2;
+    const lift = box.center ? 0.5 : want.turn / 2;
     const goal: Partial<View> = {
       ...want,
       x: (box.left + box.right) / 2,
@@ -169,7 +179,7 @@ export class Stage {
       atY: ((bottom + freeHeight * lift) / height) * 2 - 1,
     };
 
-    const ease = this.snap ? 1 : 1 - Math.exp(-dt * 6);
+    const ease = this.snap || this.still ? 1 : 1 - Math.exp(-dt * 6);
     this.snap = false;
     let off = 0;
     for (const key of Object.keys(goal) as (keyof View)[]) {

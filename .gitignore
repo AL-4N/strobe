@@ -1,8 +1,19 @@
 node_modules
 dist
+.vitest
 .wrangler
-.dev.vars*
-.env*
 *.log
 .DS_Store
-.claude/settings.local.json
+
+# Keys and passwords never go in the repo.
+.env*
+.dev.vars*
+.npmrc
+*.pem
+*.key
+*.p12
+
+# Claude Code: share the dev server config, keep everything else on this computer.
+.claude/*
+!.claude/launch.json
+CLAUDE.local.md

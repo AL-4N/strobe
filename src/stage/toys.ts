@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { ball, block, clear, COBALT, COPPER, glass, rod, TOMATO, tube, v } from './parts.ts';
 import { BRASS, CHALK, INK, metal, paint, post, prop, STEEL, sweep, turned, wood } from './props.ts';
 
 /**
@@ -15,30 +16,8 @@ export interface Toy {
   play(t: number, life: number): void;
 }
 
-const TOMATO = '#f0654a';
-const COBALT = '#3c5fd8';
-const COPPER = '#c9744a';
 const { PI, sin, cos, abs } = Math;
 
-const ball = (radius: number, material: THREE.Material, x = 0, y = 0, z = 0) =>
-  prop(new THREE.SphereGeometry(radius, 40, 28), material, x, y, z);
-const block = (w: number, h: number, d: number, material: THREE.Material, x = 0, y = 0, z = 0) =>
-  prop(new RoundedBoxGeometry(w, h, d, 4, Math.min(w, h, d) * 0.18), material, x, y, z);
-const tube = (points: THREE.Vector3[], radius: number, material: THREE.Material, closed = false) =>
-  prop(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, closed), 140, radius, 14, closed), material);
-const rod = (from: THREE.Vector3, to: THREE.Vector3, radius: number, material: THREE.Material) => {
-  const mesh = prop(new THREE.CylinderGeometry(radius, radius, from.distanceTo(to), 16), material);
-  mesh.position.copy(from).add(to).multiplyScalar(0.5);
-  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize());
-  return mesh;
-};
-const v = (x: number, y: number, z = 0) => new THREE.Vector3(x, y, z);
-const glass = (color = '#ffffff', opacity = 0.24) =>
-  new THREE.MeshPhysicalMaterial({ color, transparent: true, opacity, roughness: 0.04, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false });
-const clear = (mesh: THREE.Mesh) => {
-  mesh.castShadow = false;
-  return mesh;
-};
 const toy = (parts: THREE.Object3D[], play: Toy['play']): Toy => ({ group: new THREE.Group().add(...parts), play });
 
 export const toys = {

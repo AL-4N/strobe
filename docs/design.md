@@ -3,10 +3,11 @@
 ## Between a game and a lesson
 
 - **The physics is the mechanic.** If a level would still work with the physics swapped out, it isn't done.
-- **No quizzes.** Nobody answers a question to unlock something fun.
+- **No quizzes.** Nobody answers a question to unlock something fun. The walkthrough asks for a guess now and then, because guessing first makes the answer stick. Skipping it or getting it wrong costs nothing.
 - **No points, lives, streaks or timers.** A miss tells you how far off you were, and that is enough to try again.
 - **Three goals, in this order:** make it work, make it work well, use what you noticed. The third should be hard to brute-force and easy once the idea clicks.
-- **The explanation waits to be asked for.** "Why it works" is always there and never pops up. It explains what the player just saw, in a few short paragraphs.
+- **The explanation waits to be asked for.** "Why it works" is always there and never pops up.
+- **The explanation is played, not read.** The camera moves in, the run stops at the moment that matters, and the forces appear on the object itself. Each step says one thing in two or three sentences.
 - **Use the course's words** where they appear on the exam: normal force, kinetic energy, range.
 
 ## The look
@@ -17,7 +18,7 @@ A photographer's studio. Each unit is shot on its own roll of colored paper, wit
 - The strobe trail is the signature. Earlier attempts fade toward the paper so runs can be compared.
 - **Never flash the screen.** Real strobe lights can trigger seizures. Exposures only ever add a still object.
 - Type is Gabarito. Symbols and equations are STIX Two, the typeface physics journals use.
-- On the map, paper length is the unit's share of the exam and nothing else.
+- On the map, a longer paper means a bigger share of the exam. Every sheet has the same extra length at the top for its cards.
 
 ## 3D that still measures
 
@@ -31,5 +32,6 @@ The map uses the same trick. Its headings and links are ordinary page text on th
 
 - Real shadows from two lights and no post-processing, so it can run on school laptops.
 - Frames are drawn only while something moves.
+- With reduced motion turned on, the camera cuts between views instead of gliding.
 - The 3D code loads after the page text, and each level loads when it is opened or pointed at.
 - Without WebGL the map falls back to flat paper drawn in CSS.

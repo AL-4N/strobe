@@ -1,4 +1,4 @@
-import { planned } from '../levels/catalogue.ts';
+import { levels } from '../levels/catalogue.ts';
 import type { Course } from './types.ts';
 
 // Units and weights:
@@ -15,7 +15,7 @@ export const physicsCEM: Course = {
       weight: [15, 25],
       paper: 'cobalt',
       toy: 'charges',
-      levels: [planned('Wrap the charge', 'Pick the surface that makes the flux easy.')],
+      levels: [levels.wrapTheCharge],
     },
     {
       number: 9,
@@ -24,7 +24,7 @@ export const physicsCEM: Course = {
       weight: [10, 20],
       paper: 'aqua',
       toy: 'hill',
-      levels: [planned('Downhill', 'Roll a charge across a landscape of voltage.')],
+      levels: [levels.downhill],
     },
     {
       number: 10,
@@ -33,7 +33,7 @@ export const physicsCEM: Course = {
       weight: [10, 15],
       paper: 'mustard',
       toy: 'plates',
-      levels: [planned('Slide it in', 'Insert a dielectric and predict which way it pulls.')],
+      levels: [levels.slideItIn],
     },
     {
       number: 11,
@@ -42,7 +42,7 @@ export const physicsCEM: Course = {
       weight: [15, 25],
       paper: 'tomato',
       toy: 'bulb',
-      levels: [planned('Time it', 'Tune an RC circuit to flash on cue.')],
+      levels: [levels.timeIt],
     },
     {
       number: 12,
@@ -51,7 +51,7 @@ export const physicsCEM: Course = {
       weight: [10, 20],
       paper: 'lilac',
       toy: 'magnet',
-      levels: [planned('Bend the wire', 'Shape a current to cancel a field.')],
+      levels: [levels.bendTheWire],
     },
     {
       number: 13,
@@ -60,7 +60,7 @@ export const physicsCEM: Course = {
       weight: [10, 20],
       paper: 'sea',
       toy: 'coil',
-      levels: [planned('Slow fall', 'Drop a magnet down a pipe and set its speed.')],
+      levels: [levels.slowFall],
     },
   ],
 };
