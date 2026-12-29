@@ -6,5 +6,5 @@ export default defineConfig({
     // three.js is one large chunk. It only loads when a level opens.
     chunkSizeWarningLimit: 900,
   },
-  test: { include: ['src/**/*.test.ts'] },
+  test: { include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs'] },
 });

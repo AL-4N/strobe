@@ -3,6 +3,9 @@
   // Becomes <name>.<your-subdomain>.workers.dev
   "name": "strobe",
   "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // No extra public links for old or unfinished versions.
+  "preview_urls": false,
   // Static files only, so there is no Worker script to run or pay for.
   // To add an API later, set "main" and use assets.run_worker_first for /api/*.
   "assets": {

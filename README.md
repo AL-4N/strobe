@@ -29,18 +29,7 @@ npm install
 npm run dev
 ```
 
-`npm run check` runs the type check, tests and production build. CI runs the same thing.
-
-## Put it on GitHub
-
-Create an empty repository on GitHub, then from this folder:
-
-```bash
-git add -A
-git commit -m "Start Strobe"
-git remote add origin https://github.com/YOU/strobe.git
-git push -u origin main
-```
+`npm run check` runs the type check, tests, production build and a scan for keys and private details. CI runs the same thing.
 
 ## Host it on Cloudflare
 
@@ -48,7 +37,14 @@ It is a static site on Cloudflare Workers, with no server code. `wrangler.jsonc`
 
 **From GitHub (deploys on every push).** In the Cloudflare dashboard, open Workers & Pages, create an application, and import the repository. Set the build command to `npm run build` and the deploy command to `npx wrangler deploy`. The Worker's name has to match `name` in `wrangler.jsonc`.
 
-**From your computer.** `npx wrangler login` once, then `npm run deploy`.
+**From your computer.** `npx wrangler login --use-keyring` once, then `npm run deploy`. It runs every check first and stops if one fails.
+
+## Keeping it safe
+
+- **Nothing secret belongs in this project.** The game needs no API key. Anything in `src/` or `public/` is sent to every player, so a key placed there is public, even while the repo is private.
+- `npm run secrets` looks for keys, password files and personal paths in the repo and the built site. It runs before every deploy and in CI. It knows common key formats, not every possible secret.
+- `public/_headers` tells browsers to run only the site's own code, contact no other site, and refuse to be embedded in another page.
+- If a level ever needs a secret, put it on the server with `npx wrangler secret put NAME` and read it from a Worker, never from the page.
 
 ## Where things are
 
