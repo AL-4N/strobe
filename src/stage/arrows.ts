@@ -1,10 +1,8 @@
 import * as THREE from 'three';
-import { kinds, type Force } from '../levels/forces.ts';
+import { SHORTEST, kinds, type Force } from '../levels/forces.ts';
 import { CHALK, INK } from './props.ts';
 
 const UP = new THREE.Vector3(0, 1, 0);
-/** Arrows shorter than this are left out. */
-export const SHORTEST = 0.03;
 
 /** A set of vector arrows drawn in one go. Lengths are in metres on screen. */
 export class Arrows {

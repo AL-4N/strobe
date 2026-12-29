@@ -40,3 +40,6 @@ export const arrow = (kind: Kind, x: number, y: number, dx: number, dy: number, 
   by: [dx, dy],
   ...(label === undefined ? {} : { label }),
 });
+
+/** Arrows shorter than this are left out. */
+export const SHORTEST = 0.03;

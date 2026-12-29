@@ -1,5 +1,4 @@
-import { SHORTEST } from '../stage/arrows.ts';
-import { kinds, type Force, type Kind } from '../levels/forces.ts';
+import { SHORTEST, kinds, type Force, type Kind } from '../levels/forces.ts';
 import type { Stage } from '../stage/stage.ts';
 import { h } from './dom.ts';
 
