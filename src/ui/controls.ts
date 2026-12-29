@@ -1,3 +1,4 @@
+import { clamp } from '../physics/constants.ts';
 import type { Control, Level, Readout, Values } from '../levels/types.ts';
 import { h } from './dom.ts';
 
@@ -8,14 +9,14 @@ interface Actions {
 
 /** Sliders, live readouts and the main button. */
 export function controlDock(level: Level, start: Values, { change, run }: Actions) {
-  const sliders = level.controls.map((control) => slider(control, start[control.id]!, change));
+  const sliders = level.controls.map((control) => (control.names ? picker : slider)(control, start[control.id]!, change));
   const button = h('button', { type: 'button', class: 'go', onclick: run }, level.verb);
   const readings = h('dl', { class: 'readouts' });
   const actions = h('div', { class: 'actions' }, button);
   const rows: { value: HTMLElement; bar: HTMLElement }[] = [];
 
   return {
-    root: h('div', { class: 'dock' }, ...sliders.map((item) => item.root), readings, actions),
+    root: h('div', { class: 'dock', 'data-controls': sliders.length }, ...sliders.map((item) => item.root), readings, actions),
     actions,
     show(values: Values) {
       for (const item of sliders) item.show(values[item.id]!);
@@ -32,16 +33,32 @@ export function controlDock(level: Level, start: Values, { change, run }: Action
           readings.append(h('div', {}, h('dt', {}, label), h('dd', {}, rows[i].value, rows[i].bar)));
         }
         rows[i].value.textContent = value;
-        rows[i].bar.style.setProperty('--amount', amount.toFixed(3));
+        rows[i].bar.style.setProperty('--amount', clamp(amount, signed ? -0.5 : 0, signed ? 0.5 : 1).toFixed(3));
       });
     },
+  };
+}
+
+/** A row of buttons, for picking one of a few things. */
+function picker(control: Control, start: number, change: Actions['change']) {
+  const { id, min, names = [] } = control;
+  const buttons = names.map((name, i) => h('button', { type: 'button', onclick: () => change({ [id]: min + i }) }, name));
+  const show = (value: number) => buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(min + i === value)));
+  show(start);
+  return {
+    id,
+    show,
+    busy(on: boolean) {
+      for (const button of buttons) button.disabled = on;
+    },
+    root: h('div', { class: 'control', role: 'group', 'aria-label': control.label }, h('span', {}, control.label), h('div', { class: 'picker' }, ...buttons)),
   };
 }
 
 function slider(control: Control, start: number, change: Actions['change']) {
   const { id, min, max, step } = control;
   const places = step < 0.1 ? 2 : step < 1 ? 1 : 0;
-  const format = (value: number) => `${value.toFixed(places)}${control.unit === '°' ? '°' : ` ${control.unit}`}`;
+  const format = (value: number) => `${value.toFixed(places).replace('-', '−')}${control.unit === '°' || !control.unit ? control.unit : ` ${control.unit}`}`;
   const set = (value: number) => change({ [id]: Math.min(max, Math.max(min, Math.round(value / step) * step)) });
 
   const input = h('input', { type: 'range', id: `control-${id}`, min, max, step, value: start, oninput: () => set(input.valueAsNumber) });
@@ -68,7 +85,7 @@ function slider(control: Control, start: number, change: Actions['change']) {
     root: h(
       'div',
       { class: 'control' },
-      h('label', { for: input.id }, control.label, ' ', h('var', {}, control.symbol)),
+      h('label', { for: input.id }, control.label, ' ', control.symbol && h('var', {}, control.symbol)),
       output,
       h('div', { class: 'slide' }, less, input, more),
     ),

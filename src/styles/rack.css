@@ -144,8 +144,8 @@
 }
 
 .paper {
-  /* Length is proportional to the unit's share of the exam and nothing else. */
-  height: calc(var(--share) * clamp(1.8rem, 3.45vh, 2.4rem));
+  /* Every sheet gets the same start, enough for its cards. The rest is the unit's share of the exam. */
+  height: calc(11.5rem + var(--share) * clamp(1.45rem, 2.6vh, 1.9rem));
   position: relative;
   padding: 1.9rem 0.85rem 1rem;
   background:

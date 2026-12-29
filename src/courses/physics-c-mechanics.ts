@@ -1,4 +1,4 @@
-import { levels, planned } from '../levels/catalogue.ts';
+import { levels } from '../levels/catalogue.ts';
 import type { Course } from './types.ts';
 
 // Units and weights: https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics
@@ -24,7 +24,7 @@ export const physicsCMechanics: Course = {
       weight: [20, 25],
       paper: 'mustard',
       toy: 'ramp',
-      levels: [planned('Terminal', 'Match a falling object to its drag curve.')],
+      levels: [levels.terminal],
     },
     {
       number: 3,
@@ -33,7 +33,7 @@ export const physicsCMechanics: Course = {
       weight: [15, 25],
       paper: 'sea',
       toy: 'loop',
-      levels: [levels.allTheWayAround, planned('Read the valley', 'Shape a potential curve that traps a bead.')],
+      levels: [levels.allTheWayAround, levels.readTheValley],
     },
     {
       number: 4,
@@ -42,7 +42,7 @@ export const physicsCMechanics: Course = {
       weight: [10, 20],
       paper: 'tomato',
       toy: 'cradle',
-      levels: [planned('Area under the hit', 'Shape a force pulse with the right impulse.')],
+      levels: [levels.areaUnderTheHit],
     },
     {
       number: 5,
@@ -51,7 +51,7 @@ export const physicsCMechanics: Course = {
       weight: [10, 15],
       paper: 'lilac',
       toy: 'balance',
-      levels: [planned('Slice the rod', 'Build a rotational inertia out of thin slices.')],
+      levels: [levels.sliceTheRod],
     },
     {
       number: 6,
@@ -60,7 +60,7 @@ export const physicsCMechanics: Course = {
       weight: [10, 15],
       paper: 'cobalt',
       toy: 'top',
-      levels: [planned('Off-center hit', 'Strike a rod so one end stays still.')],
+      levels: [levels.offCenterHit],
     },
     {
       number: 7,
@@ -69,7 +69,7 @@ export const physicsCMechanics: Course = {
       weight: [10, 15],
       paper: 'aqua',
       toy: 'spring',
-      levels: [planned('Swing anything', 'Hang odd shapes that keep the same period.')],
+      levels: [levels.swingAnything],
     },
   ],
 };

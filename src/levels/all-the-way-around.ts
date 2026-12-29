@@ -9,7 +9,9 @@ import { BRASS, flash, INK, metal, paint, post, prop, ruler, sweep, wood, type F
 import { sledWithRider } from '../stage/sled.ts';
 import type { Stage } from '../stage/stage.ts';
 import { Strobe } from '../stage/strobe.ts';
-import type { Level, LevelScene, Result, Values } from './types.ts';
+import { arrow } from './forces.ts';
+import { around, record } from './kit.ts';
+import type { Level, LevelScene, Look, Result, Step, Values } from './types.ts';
 
 // Heights are measured from the sled's lowest point on the track. The loop's
 // radius is the radius of the circle the sled's center follows.
@@ -55,6 +57,72 @@ export function judge(values: Values, madeIt: boolean) {
   return met;
 }
 
+// The lowest release that works, a hair high so the sled never leaves the track.
+const EXACT = { height: 2.55, mass: 1 };
+const ON_RAMP: Step = {
+  title: 'Two forces on the ramp',
+  text: 'Gravity pulls straight down. The track pushes square to its surface, so it can steer the sled but never speed it up or slow it down.',
+  view: 'sled',
+  values: EXACT,
+  at: 0.2,
+  ask: {
+    question: 'There’s no friction. How many forces act on the sled?',
+    choices: ['One', 'Two', 'Three'],
+    right: 1,
+    because: 'Gravity and the push from the track. There’s no “sliding force”: the slope just lets gravity pull the sled along it.',
+  },
+};
+const BOTTOM: Step = {
+  title: 'Pinned at the bottom',
+  text: 'Entering the loop, the track pushes up with about six times the sled’s weight. It has to beat gravity and also bend the sled’s path upward.',
+  math: 'F_N - mg = {mv^2}/R',
+  view: 'sled',
+  values: EXACT,
+  at: 0.477,
+};
+const AROUND: Step = {
+  title: 'The push fades on the way up',
+  text: 'Slide the sled around the loop. As it climbs it slows down, and the track has to push less and less.',
+  view: 'loop',
+  values: EXACT,
+  at: 0.556,
+  scrub: 'Move the sled',
+};
+const AT_TOP: Step = {
+  title: 'Barely touching at the top',
+  text: 'Here the track’s push is almost nothing. Gravity alone bends the path into the circle. Any slower and gravity would bend it too much, and the sled would drop away.',
+  math: 'mg = {mv^2}/R',
+  view: 'sled',
+  values: EXACT,
+  at: 0.703,
+};
+const HEIGHT: Step = {
+  title: 'Paying for that speed',
+  text: 'The loop is *2R* tall, but letting go from *2R* leaves no speed at the top. The extra half *R* pays for it. Mass is in every term, so it cancels.',
+  math: 'mgh = mg(2R) + 1/2 mgR',
+  view: 'all',
+  values: EXACT,
+  at: 0,
+  scrub: 'Move the sled',
+};
+const SMALLEST: Step = {
+  title: 'The push at every angle',
+  text: 'Along the track only gravity’s tangential part does work, so *v dv = −g dy* and energy gives the speed anywhere. Measure *θ* from the bottom and the push depends on position alone.',
+  math: 'F_N(θ) = mg({2h}/R - 2 + 3 cos θ)',
+  view: 'loop',
+  values: EXACT,
+  at: 0.556,
+  scrub: 'Move the sled',
+};
+const LETS_GO: Step = {
+  title: 'Where the track lets go',
+  text: 'The push is smallest at *θ = 180°*. Setting it to zero there gives the lowest height that works. For a lower release, solve *F = 0* for *θ* and you have the exact spot where the sled comes off.',
+  math: 'h = 5/2 R',
+  view: 'sled',
+  values: EXACT,
+  at: 0.703,
+};
+
 const level: Level = {
   id: 'all-the-way-around',
   title: 'All the way around',
@@ -67,44 +135,7 @@ const level: Level = {
     { id: 'lowest', text: 'Do it from the lowest height that works' },
     { id: 'heavy', text: 'Do that again with a sled at least three times heavier' },
   ],
-  notes: {
-    default: {
-      title: 'Why twice the height isn’t enough',
-      body: [
-        {
-          text: 'The loop is *2R* tall, so letting go from *2R* sounds fair. But a sled that arrives at the top with no speed just drops. It has to be moving fast enough that gravity does nothing more than bend its path into the circle.',
-        },
-        {
-          math: '<mi>m</mi><mi>g</mi><mo>=</mo><mfrac><mrow><mi>m</mi><msup><mi>v</mi><mn>2</mn></msup></mrow><mi>R</mi></mfrac>',
-        },
-        { text: 'So it needs *v² = gR* at the top. That speed has to come from extra height.' },
-        {
-          math: '<mi>m</mi><mi>g</mi><mi>h</mi><mo>=</mo><mi>m</mi><mi>g</mi><mo stretchy="false">(</mo><mn>2</mn><mi>R</mi><mo stretchy="false">)</mo><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>m</mi><mi>g</mi><mi>R</mi>',
-        },
-        {
-          math: '<mi>h</mi><mo>=</mo><mfrac><mn>5</mn><mn>2</mn></mfrac><mi>R</mi>',
-        },
-        {
-          text: 'Mass is in every term, so it cancels. A heavier sled carries more energy and needs more energy, in the same proportion.',
-        },
-        { text: 'Turn on the normal force arrows and watch the track’s push shrink to almost nothing at the top.' },
-      ],
-    },
-    'physics-c-mechanics': {
-      title: 'Where the track lets go',
-      body: [
-        { text: 'Along the track, only gravity’s tangential part does anything. Multiply by *v dt = ds* and it integrates straight into energy conservation, whatever the track’s shape.' },
-        {
-          math: '<mi>v</mi><mspace width="0.17em"/><mi>d</mi><mi>v</mi><mo>=</mo><mo>−</mo><mi>g</mi><mspace width="0.17em"/><mi>d</mi><mi>y</mi>',
-        },
-        { text: 'Measure *θ* from the bottom of the loop. The push toward the center is then a function of position alone.' },
-        {
-          math: '<mi>N</mi><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>=</mo><mi>m</mi><mi>g</mi><mrow><mo>(</mo><mfrac><mrow><mn>2</mn><mi>h</mi></mrow><mi>R</mi></mfrac><mo>−</mo><mn>2</mn><mo>+</mo><mn>3</mn><mi>cos</mi><mo>&#8289;</mo><mi>θ</mi><mo>)</mo></mrow>',
-        },
-        { text: '*N* is smallest at *θ = 180°*. Setting it to zero there gives *h = 5R/2*. For a lower release, solve *N = 0* for *θ* and you have the exact spot where the sled comes off.' },
-      ],
-    },
-  },
+  steps: { default: [ON_RAMP, BOTTOM, AROUND, AT_TOP, HEIGHT], 'physics-c-mechanics': [ON_RAMP, BOTTOM, SMALLEST, LETS_GO] },
   build: (stage, done) => new Scene(stage, done),
 };
 export default level;
@@ -239,6 +270,22 @@ class Scene implements LevelScene {
   drag({ y }: { x: number; y: number }) {
     const wanted = clamp(y - FLOOR_GAP, height.min, height.max);
     return { ...this.values, height: Math.round(wanted / height.step) * height.step };
+  }
+
+  look(view: string, at: number): Look {
+    const ride = record<Rider>({ s: releasePoint(this.values.height!), v: 0 }, (rider, dt) => {
+      slide(track, rider, dt);
+      return rider.s < BRAKE_START && rider.v >= 0;
+    });
+    this.rider = ride.at(at * ride.time);
+    this.place();
+    const point = track.at(this.rider.s);
+    const [x, y] = [point.x, point.y + FLOOR_GAP];
+    const size = push(point, this.rider.v) * 0.2;
+    const forces = [arrow('gravity', x, y, 0, -0.2), arrow('normal', x, y, -Math.sin(point.heading) * size, Math.cos(point.heading) * size)];
+    if (view === 'sled') return { focus: around(x, y + 0.2, 2.6, 1.2), forces };
+    if (view === 'loop') return { focus: around(0, FLOOR_GAP + R, 3.4, 1.2), forces };
+    return { focus: { ...this.bounds(), center: true }, forces: [] };
   }
 
   private rest() {

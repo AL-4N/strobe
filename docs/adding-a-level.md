@@ -1,40 +1,59 @@
 # Adding a level
 
-Pick a planned level from `src/courses/`, or make up your own. `src/levels/two-ways-there.ts` is the best one to copy from.
+`src/levels/two-springs.ts` is a good one to copy from: it's short and uses most of the parts.
 
-1. **Physics first.** Put the motion in `src/physics/` as plain functions, and test it against a result you can work out by hand. No graphics in this folder.
-2. **Write the level** in `src/levels/your-level.ts`. Export a `Level` (see `types.ts`) with its controls, three goals, a note and a `build` function that returns the running scene.
-3. **List it** in `src/levels/catalogue.ts`. Its `id`, `title` and goal count must match the level. A test checks this.
-4. **Hang it on the map.** In the course file, swap the `planned(...)` entry for `levels.yourLevel`. The same level can go in several courses.
+1. **Write the level** in `src/levels/your-level.ts` with `defineLevel` from `kit.ts`.
+2. **List it** in `src/levels/catalogue.ts`. Its `id`, `title` and goal count must match the level.
+3. **Hang it on the map.** Add `levels.yourLevel` to a unit in `src/courses/`. The same level can go in several courses. To save a spot for an idea, use `planned('Title', 'What the player does')`.
+4. **Check the physics** in `src/levels/physics.test.ts` against a number you worked out by hand.
 5. Run `npm run check`, then play it with a mouse, a keyboard and a phone-sized window.
 
-## The scene
+`every-level.test.ts` checks some things for you: that a level starts unsolved, that the sliders can reach every goal, that each run ends with a headline, and that every step of the walkthrough has a working close-up.
 
-`build(stage, done)` adds props to `stage.props` and returns an object with these parts:
+## A level has two halves
 
-| Method | Job |
+**The plan** is the physics, with no graphics in it. `plan(values)` works out the whole run in advance and returns:
+
+| Part | Job |
 | --- | --- |
-| `set(values)` | A control moved. Put everything back at the start. |
-| `run()` | The player pressed the main button. |
-| `update(dt)` | Move things. Return `true` while anything is still moving. |
-| `readouts()` | The live numbers beside the controls. |
-| `bounds()` | What must stay in view, in metres. |
-| `overlay(on)` | Show or hide the arrows. |
-| `drag(point)` | Turn a drag in the scene into control values. |
+| `time` | How long the run lasts, in seconds of real physics. |
+| `at(t)` | The state at any moment. It must not depend on earlier calls. |
+| `result` | The headline and the goals met. The headline says what happened with a number in it: "0.42 m short". |
+| `marks` | Optional names for moments, in seconds, such as `{ hit: 1.2 }`. |
 
-Call `done({ headline, met })` once per run. The headline says what happened with a number in it: "0.42 m short".
+**The rig** is the 3D side. `rig(stage)` adds props to `stage.props` and returns:
+
+| Part | Job |
+| --- | --- |
+| `draw(state, values, t)` | Puts everything where it belongs at that moment. |
+| `readouts(state, values)` | The two live numbers beside the controls. |
+| `bounds` | What must stay in view, in metres. |
+| `views` | Close-ups for the walkthrough, by name. |
+| `forces`, `trail`, `drag` | Optional: arrows for the extra layer, objects that leave strobe copies, and dragging in the scene. |
+
+Because the plan can give any moment, a run can be played, paused, dragged through by hand and tested without any extra work.
+
+The first two levels, `two-ways-there` and `all-the-way-around`, came before this and build their scenes by hand. Both ways work.
+
+## "Why it works"
+
+`steps.default` is the algebra version. Add `'physics-c-mechanics'` or another course for its own version. Each step has:
+
+- `title`, `text` and an optional `math`, written like `T = 2π sqrt{m/k}`. `src/ui/math.ts` lists what it understands. In `text`, put asterisks around symbols.
+- `view`: which close-up to use. A view returns a `focus` (where the camera goes) and `forces` (the arrows to draw).
+- `at`: the moment to stop at, from 0 to 1, or the name of a mark.
+- `scrub`: a label for a slider that moves through the run.
+- `values`: settings to show the step with. Leave it out to use the player's own.
+- `ask`: a question to guess at first. It never blocks the next step.
+
+Start with the object on its own and the forces on it. Four or five steps is plenty, with one idea in each.
 
 ## Ground rules for 3D
 
-- One world unit is one metre.
+- One world unit is one metre. Scale big or tiny things to fit, and put the real numbers on the labels.
 - Keep all motion in the z = 0 plane. That plane is always drawn exactly to scale.
-- Step motion with `FixedClock`, so results don't depend on frame rate.
-- Build props from `src/stage/props.ts`: `paint`, `wood`, `metal`, `turned`, `sweep`.
-- Leave exposures with `Strobe`, every 0.1 seconds unless there is a reason not to.
-
-## A course-specific note
-
-`notes.default` is the algebra version. Add `'physics-c-mechanics'` for a calculus one.
+- Scenes work best about 10 wide and 5 tall.
+- Build from `src/stage/parts.ts` (carts, blocks, springs, ropes, dials, graphs, labels) and `src/stage/props.ts` (materials and shapes).
 
 ## A new unit
 

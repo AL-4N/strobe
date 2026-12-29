@@ -1,0 +1,208 @@
+import type * as THREE from 'three';
+import { ForceLayer } from '../stage/arrows.ts';
+import type { Stage } from '../stage/stage.ts';
+import { Strobe } from '../stage/strobe.ts';
+import type { Force } from './forces.ts';
+import type { Bounds, Control, Level, LevelScene, Look, Readout, Result, Step, Values } from './types.ts';
+
+/** A whole run worked out in advance, so it can be played, paused, scrubbed and tested. */
+export interface Plan<S> {
+  /** How long the run lasts, in seconds of real physics. */
+  time: number;
+  at(t: number): S;
+  result: Result;
+  /** Moments worth naming, in seconds, such as when two things collide. */
+  marks?: Record<string, number>;
+}
+
+type Knobs = Record<string, Omit<Control, 'id'>>;
+type Of<K extends Knobs> = { [Id in keyof K]: number };
+
+/** The 3D side of a level. */
+export interface Rig<S, V> {
+  /** Puts everything where it belongs at this moment. */
+  draw(state: S, values: V, t: number): void;
+  readouts(state: S, values: V): Readout[];
+  bounds: Bounds;
+  /** Arrows for the extra layer. */
+  forces?(state: S, values: V): Force[];
+  /** Objects that leave strobe copies behind. */
+  trail?: THREE.Mesh[];
+  drag?(point: { x: number; y: number }, values: V): Partial<V>;
+  /** Close-ups for "Why it works", by name. */
+  views: Record<string, (state: S, values: V, t: number) => Look>;
+}
+
+interface Spec<S, K extends Knobs> extends Omit<Level, 'controls' | 'steps' | 'build'> {
+  controls: K;
+  /** Seconds of physics between strobe copies. */
+  every?: number;
+  /** Seconds of physics shown per second of watching. Above 1 is sped up. */
+  pace?: number;
+  plan(values: Of<K>): Plan<S>;
+  steps: { default: Step[] } & Partial<Level['steps']>;
+  rig(stage: Stage): Rig<S, Of<K>>;
+}
+
+export interface PlannedLevel extends Level {
+  plan(values: Values): Plan<unknown>;
+}
+
+/** Builds a level from a plan of its run and a set of props that can show any moment of it. */
+export function defineLevel<S, K extends Knobs>(spec: Spec<S, K>): PlannedLevel {
+  const { controls, rig: _rig, every: _every, pace: _pace, plan, ...level } = spec;
+  return {
+    ...level,
+    controls: Object.entries(controls).map(([id, control]) => ({ id, ...control })),
+    plan: (values) => plan(values as Of<K>),
+    build: (stage, done) => new Show(stage, done, spec),
+  };
+}
+
+class Show<S, K extends Knobs> implements LevelScene {
+  private readonly rig: Rig<S, Of<K>>;
+  private readonly strobes: Strobe[];
+  private readonly layer: ForceLayer;
+  private readonly spec: Spec<S, K>;
+  private readonly done: (result: Result) => void;
+  private values!: Of<K>;
+  private plan!: Plan<S>;
+  private t = 0;
+  private shots = 0;
+  private playing = false;
+
+  constructor(stage: Stage, done: (result: Result) => void, spec: Spec<S, K>) {
+    this.spec = spec;
+    this.done = done;
+    this.rig = spec.rig(stage);
+    this.strobes = (this.rig.trail ?? []).map((mesh) => new Strobe(stage.props, mesh, stage.paper, 2));
+    this.layer = new ForceLayer(stage.props);
+    this.layer.visible = false;
+    this.set(Object.fromEntries(Object.entries(spec.controls).map(([id, { start }]) => [id, start])));
+  }
+
+  set(values: Values) {
+    this.values = values as Of<K>;
+    this.plan = this.spec.plan(this.values);
+    this.playing = false;
+    this.t = 0;
+    for (const strobe of this.strobes) strobe.visible = true;
+    this.draw(0);
+  }
+
+  run() {
+    this.t = this.shots = 0;
+    this.playing = true;
+    for (const strobe of this.strobes) strobe.begin();
+  }
+
+  update(dt: number) {
+    if (!this.playing) return false;
+    const { pace = 1, every = 0.1 } = this.spec;
+    const end = this.plan.time;
+    // A tab that was in the background can report a huge dt. Don't skip the run.
+    this.t = Math.min(end, this.t + Math.min(dt, 0.1) * pace);
+    if (this.strobes.length) {
+      for (; this.shots * every <= this.t + 1e-9; this.shots++) {
+        this.draw(this.shots * every);
+        this.rig.trail!.forEach((mesh, i) => {
+          if (!mesh.visible) return;
+          mesh.updateWorldMatrix(true, false);
+          this.strobes[i]!.expose(mesh, mesh.matrixWorld);
+        });
+      }
+    }
+    this.draw(this.t);
+    if (this.t >= end) {
+      this.playing = false;
+      this.done(this.plan.result);
+    }
+    return true;
+  }
+
+  readouts() {
+    return this.rig.readouts(this.plan.at(this.t), this.values);
+  }
+
+  bounds() {
+    return this.rig.bounds;
+  }
+
+  overlay(on: boolean) {
+    this.layer.visible = on;
+  }
+
+  drag(point: { x: number; y: number }): Values {
+    const wanted: Partial<Of<K>> = this.rig.drag?.(point, this.values) ?? {};
+    return Object.fromEntries(
+      Object.entries(wanted).map(([id, value]) => {
+        const { min, max, step } = this.spec.controls[id]!;
+        return [id, Math.min(max, Math.max(min, Math.round((value as number) / step) * step))];
+      }),
+    );
+  }
+
+  look(view: string, at: number): Look {
+    for (const strobe of this.strobes) strobe.visible = false;
+    this.t = at * this.plan.time;
+    this.draw(this.t);
+    this.layer.draw([]);
+    return this.rig.views[view]!(this.plan.at(this.t), this.values, this.t);
+  }
+
+  moment(name: string) {
+    const mark = this.plan.marks?.[name];
+    if (mark === undefined) throw new Error(`No moment called ${name}`);
+    return Math.min(1, mark / this.plan.time);
+  }
+
+  private draw(t: number) {
+    const state = this.plan.at(t);
+    this.rig.draw(state, this.values, t);
+    this.layer.draw(this.rig.forces?.(state, this.values) ?? []);
+  }
+}
+
+/**
+ * Steps an equation of motion forward and keeps the whole run. `advance` changes
+ * the state in place and returns false to end the run.
+ */
+export function record<S extends object>(start: S, advance: (state: S, dt: number, t: number) => boolean | void, limit = 20, dt = 1 / 960) {
+  const every = 4;
+  const frames: S[] = [{ ...start }];
+  const state = { ...start };
+  let steps = 0;
+  while (steps * dt < limit) {
+    const more = advance(state, dt, ++steps * dt);
+    if (steps % every === 0 || more === false) frames.push({ ...state });
+    if (more === false) break;
+  }
+  const time = steps * dt;
+  const at = (t: number): S => {
+    const i = Math.min(frames.length - 1, Math.max(0, t / (dt * every)));
+    const [a, b] = [frames[Math.floor(i)]!, frames[Math.min(frames.length - 1, Math.floor(i) + 1)]!];
+    const part = i % 1;
+    const mixed = { ...b };
+    for (const key in a) {
+      const [from, to] = [a[key], b[key]];
+      if (typeof from === 'number' && typeof to === 'number') (mixed[key] as number) = from + (to - from) * part;
+    }
+    return mixed;
+  };
+  return { time, at, end: { ...state } };
+}
+
+/** Square-ish framing around a point, for close-ups. `size` is its height in metres. */
+export const around = (x: number, y: number, size: number, wide = 1.5): Bounds => ({
+  left: x - (size * wide) / 2,
+  right: x + (size * wide) / 2,
+  bottom: y - size / 2,
+  top: y + size / 2,
+  center: true,
+});
+
+/** Within `slack` of a target. The hair on the end forgives rounding in the sliders. */
+export const near = (value: number, target: number, slack: number) => Math.abs(value - target) <= slack + 1e-9;
+
+/** Keeps the ids whose test passed. */
+export const met = (tests: Record<string, boolean>) => Object.keys(tests).filter((id) => tests[id]);

@@ -1,4 +1,4 @@
-import { planned } from '../levels/catalogue.ts';
+import { levels } from '../levels/catalogue.ts';
 import type { Course } from './types.ts';
 
 // Units and weights: https://apcentral.collegeboard.org/courses/ap-physics-2
@@ -14,7 +14,7 @@ export const physics2: Course = {
       weight: [15, 18],
       paper: 'tomato',
       toy: 'piston',
-      levels: [planned('Around the loop', 'Steer a piston around a PV cycle and get work out.')],
+      levels: [levels.aroundTheLoop],
     },
     {
       number: 10,
@@ -23,7 +23,7 @@ export const physics2: Course = {
       weight: [15, 18],
       paper: 'cobalt',
       toy: 'charges',
-      levels: [planned('Thread the field', 'Place charges to steer a particle through a gap.')],
+      levels: [levels.threadTheField],
     },
     {
       number: 11,
@@ -32,7 +32,7 @@ export const physics2: Course = {
       weight: [15, 18],
       paper: 'mustard',
       toy: 'bulb',
-      levels: [planned('Three equal lamps', 'Wire three lamps so they glow the same.')],
+      levels: [levels.threeEqualLamps],
     },
     {
       number: 12,
@@ -41,7 +41,7 @@ export const physics2: Course = {
       weight: [12, 15],
       paper: 'lilac',
       toy: 'magnet',
-      levels: [planned('Bend it', 'Set a magnetic field to curve a beam onto a target.')],
+      levels: [levels.bendIt],
     },
     {
       number: 13,
@@ -50,7 +50,7 @@ export const physics2: Course = {
       weight: [12, 15],
       paper: 'aqua',
       toy: 'lens',
-      levels: [planned('Bring it into focus', 'Move a lens until the image lands on the screen.')],
+      levels: [levels.bringItIntoFocus],
     },
     {
       number: 14,
@@ -59,7 +59,7 @@ export const physics2: Course = {
       weight: [12, 15],
       paper: 'sea',
       toy: 'wave',
-      levels: [planned('Quiet spot', 'Move two speakers to make a silent seat.')],
+      levels: [levels.quietSpot],
     },
     {
       number: 15,
@@ -68,7 +68,7 @@ export const physics2: Course = {
       weight: [12, 15],
       paper: 'teal',
       toy: 'atom',
-      levels: [planned('Bright is not enough', 'Free electrons by changing color, not brightness.')],
+      levels: [levels.brightIsNotEnough],
     },
   ],
 };

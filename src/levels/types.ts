@@ -1,5 +1,6 @@
 import type { CourseId } from '../courses/types.ts';
 import type { Stage } from '../stage/stage.ts';
+import type { Force } from './forces.ts';
 
 export interface Control {
   id: string;
@@ -11,6 +12,8 @@ export interface Control {
   max: number;
   step: number;
   start: number;
+  /** For picking between things instead of sliding: one name per whole number from `min`. */
+  names?: string[];
 }
 
 export type Values = Record<string, number>;
@@ -41,12 +44,43 @@ export interface Bounds {
   right: number;
   bottom: number;
   top: number;
+  /** Keep this in the middle of the free space instead of standing it on the bottom. */
+  center?: boolean;
 }
 
-/** Shown when the player asks why. In `text`, wrap symbols in asterisks. `math` is MathML. */
-export interface Note {
+/** A question asked before the answer is shown. It never blocks the way forward. */
+export interface Ask {
+  question: string;
+  choices: string[];
+  /** Index of the right choice. */
+  right: number;
+  /** Shown after any choice. */
+  because: string;
+}
+
+/**
+ * One step of "Why it works". The camera moves in on something and shows the
+ * forces on it. In `text`, wrap symbols in asterisks. `math` is read by `toMathML`.
+ */
+export interface Step {
   title: string;
-  body: ({ text: string } | { math: string })[];
+  text: string;
+  math?: string;
+  /** Which close-up to use. The level's scene knows it by name. */
+  view: string;
+  /** Controls to show this step with. Left out, the player's own settings are used. */
+  values?: Values;
+  /** How far through the run to stop, from 0 to 1, or the name of a moment the level marks. */
+  at?: number | string;
+  /** Adds a slider with this label, so the player can move through the run by hand. */
+  scrub?: string;
+  ask?: Ask;
+}
+
+/** What a step puts on screen: where the camera looks, and which arrows to draw. */
+export interface Look {
+  focus: Bounds;
+  forces: Force[];
 }
 
 /** The running 3D part of a level. */
@@ -63,6 +97,10 @@ export interface LevelScene {
   overlay(on: boolean): void;
   /** The player is dragging at a point in the world. Returns new control values. */
   drag(point: { x: number; y: number }): Values;
+  /** Poses the scene part of the way through a run, for one step of the explanation. */
+  look(view: string, at: number): Look;
+  /** Where a named moment comes in the run, from 0 to 1. */
+  moment?(name: string): number;
 }
 
 export interface Level {
@@ -76,6 +114,7 @@ export interface Level {
   controls: Control[];
   /** In order: make it work, make it work well, use what you noticed. */
   goals: Goal[];
-  notes: { default: Note } & Partial<Record<CourseId, Note>>;
+  /** "Why it works", one close-up at a time. */
+  steps: { default: Step[] } & Partial<Record<CourseId, Step[]>>;
   build(stage: Stage, done: (result: Result) => void): LevelScene;
 }

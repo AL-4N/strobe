@@ -1,13 +1,15 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { FixedClock } from '../physics/clock.ts';
-import { clamp, deg, rad } from '../physics/constants.ts';
+import { clamp, deg, G, rad } from '../physics/constants.ts';
 import { fall, launch, range, type Body } from '../physics/projectile.ts';
 import { Arrows } from '../stage/arrows.ts';
 import { bench, BRASS, CHALK, flash, INK, metal, paint, post, prop, turned, wood } from '../stage/props.ts';
 import type { Stage } from '../stage/stage.ts';
 import { Strobe } from '../stage/strobe.ts';
-import type { Level, LevelScene, Result, Values } from './types.ts';
+import { arrow } from './forces.ts';
+import { around } from './kit.ts';
+import type { Level, LevelScene, Look, Result, Step, Values } from './types.ts';
 
 /** The launcher's pivot and the cup's rim are at the same height, so the range equation applies. */
 const HEIGHT = 1;
@@ -47,6 +49,63 @@ export function judge(shot: Shot, landed: Shot[]) {
   return met;
 }
 
+const FORCES: Step = {
+  title: 'One force in the air',
+  text: 'Here is the ball just after launch. The only arrow on it is its weight. The launcher stopped pushing the moment the ball left it.',
+  view: 'ball',
+  values: { angle: 60, speed: 9.5 },
+  at: 0.22,
+  ask: {
+    question: 'Which forces act on the ball while it flies?',
+    choices: ['Only gravity', 'Gravity and a forward push', 'None'],
+    right: 0,
+    because: 'A push needs something touching the ball. It keeps moving forward because nothing slows it down.',
+  },
+};
+const SPLIT: Step = {
+  title: 'Two motions at once',
+  text: 'Slide the ball along its path. The sideways arrow never changes, because nothing pushes sideways. The upward one loses 9.8 m/s every second, flips over at the top, and grows downward.',
+  math: 'v_y = v sin θ - gt',
+  view: 'velocity',
+  values: { angle: 60, speed: 9.5 },
+  at: 0.12,
+  scrub: 'Move the ball',
+};
+const TRADE: Step = {
+  title: 'Time against speed',
+  text: 'A steep shot buys time in the air. A flat shot buys speed across. Distance needs both, so two different trades can come out equal.',
+  math: 'R = (v cos θ) t',
+  view: 'path',
+  values: { angle: 60, speed: 9.5 },
+  at: 0.5,
+  scrub: 'Move the ball',
+};
+const PAIRS: Step = {
+  title: 'The partner angle',
+  text: 'This is the same speed at 30° instead of 60°. The sine of *2θ* is the same for *θ* and *90° − θ*, so both land in the same place.',
+  math: 'R = {v^2 sin 2θ}/g',
+  view: 'path',
+  values: { angle: 30, speed: 9.5 },
+  at: 1,
+};
+const SLOPE: Step = {
+  title: 'Where the slope is zero',
+  text: 'Range is a function of angle, so look for the flat top of its curve. The slope is zero when *2θ = 90°*. On either side the curve falls away evenly, which is why angles pair up.',
+  math: '{dR}/{dθ} = {2v^2 cos 2θ}/g = 0',
+  view: 'path',
+  values: { angle: 30, speed: 9.5 },
+  at: 1,
+};
+const SLOWEST: Step = {
+  title: 'Where the slowest launch lives',
+  text: 'At 45° the two angles merge and *sin 2θ* is as big as it gets, 1. No other angle reaches the cup with less speed.',
+  math: 'v_"min" = sqrt{gR}',
+  view: 'path',
+  values: { angle: 45, speed: 8.9 },
+  at: 1,
+  scrub: 'Move the ball',
+};
+
 const level: Level = {
   id: 'two-ways-there',
   title: 'Two ways there',
@@ -59,47 +118,7 @@ const level: Level = {
     { id: 'other-angle', text: 'Land it at the same speed from a different angle' },
     { id: 'slowest', text: 'Land it with the slowest launch that can reach' },
   ],
-  notes: {
-    default: {
-      title: 'Why two angles work',
-      body: [
-        {
-          text: 'A steep shot buys time in the air. A flat shot buys speed across. Range needs both, and two different trades can come out equal.',
-        },
-        {
-          math: '<mi>R</mi><mo>=</mo><mfrac><mrow><msup><mi>v</mi><mn>2</mn></msup><mi>sin</mi><mo>&#8289;</mo><mn>2</mn><mi>θ</mi></mrow><mi>g</mi></mfrac>',
-        },
-        {
-          text: 'The sine of *2θ* is the same for *θ* and *90° − θ*. So 30° and 60° land together, and so do 20° and 70°.',
-        },
-        {
-          text: 'At 45° the two angles merge and *sin 2θ* is as big as it gets, 1. That is where the slowest launch lives.',
-        },
-        {
-          math: '<msub><mi>v</mi><mtext>min</mtext></msub><mo>=</mo><msqrt><mrow><mi>g</mi><mi>R</mi></mrow></msqrt>',
-        },
-        {
-          text: 'Check it against the trail. The copies are evenly spaced across, because nothing pushes sideways. Up and down, the gaps change by the same amount each time. That change is *g*.',
-        },
-      ],
-    },
-    'physics-c-mechanics': {
-      title: 'Why 45° is the slowest way',
-      body: [
-        { text: 'Range is a function of angle, so look for where its slope is zero.' },
-        {
-          math: '<mfrac><mrow><mi>d</mi><mi>R</mi></mrow><mrow><mi>d</mi><mi>θ</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><msup><mi>v</mi><mn>2</mn></msup><mi>cos</mi><mo>&#8289;</mo><mn>2</mn><mi>θ</mi></mrow><mi>g</mi></mfrac><mo>=</mo><mn>0</mn>',
-        },
-        { text: 'That gives *2θ = 90°*, so *θ = 45°*. On either side of the peak the curve falls away evenly, which is why angles pair up.' },
-        {
-          text: 'A flat peak is forgiving. Near 45°, a small error in angle barely changes the range, while the same error at 15° costs a lot.',
-        },
-        {
-          math: '<msub><mi>v</mi><mtext>min</mtext></msub><mo>=</mo><msqrt><mrow><mi>g</mi><mi>R</mi></mrow></msqrt>',
-        },
-      ],
-    },
-  },
+  steps: { default: [FORCES, SPLIT, TRADE, PAIRS, SLOWEST], 'physics-c-mechanics': [FORCES, SPLIT, SLOPE, SLOWEST] },
   build: (stage, done) => new Scene(stage, done),
 };
 export default level;
@@ -250,6 +269,20 @@ class Scene implements LevelScene {
       angle: Math.round(clamp(deg(Math.atan2(y - HEIGHT, Math.max(x, 0.001))), angle.min, angle.max)),
       speed: Math.round(clamp(pull, speed.min, speed.max) * 10) / 10,
     };
+  }
+
+  look(view: string, at: number): Look {
+    const start = launch(this.values.speed!, rad(this.values.angle!), 0, HEIGHT);
+    const body = { ...start };
+    fall(body, (at * 2 * start.vy) / G);
+    this.aim.clear();
+    // Runs from the muzzle, not from inside the barrel.
+    const { x, y, vx, vy } = body;
+    this.ball.position.set(x, y, 0);
+    if (view === 'ball') return { focus: around(x, y - 0.12, 1.5), forces: [arrow('gravity', x, y, 0, -0.5)] };
+    const parts = [arrow('velocity', x, y, vx * 0.09, 0, 'v_x'), arrow('velocity', x, y, 0, vy * 0.09, 'v_y')];
+    if (view === 'velocity') return { focus: around(x, y, 2.6), forces: parts };
+    return { focus: { left: -0.6, right: 9, bottom: -0.4, top: 4.4, center: true }, forces: [arrow('velocity', x, y, vx * 0.12, vy * 0.12)] };
   }
 
   /** Ball loaded at the muzzle, arrow showing the launch velocity. */

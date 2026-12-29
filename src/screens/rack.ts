@@ -32,7 +32,7 @@ export function rackScreen({ course, lost }: Extract<Route, { screen: 'rack' }>)
       'footer',
       { class: 'rack-foot' },
       h('p', {}, 'Longer paper means a bigger share of the exam.'),
-      h('p', {}, ready ? `${ready} of ${all.length} levels are ready to play.` : 'No levels here yet. Physics 1 comes first.'),
+      h('p', {}, ready === all.length ? `${ready} levels, with three goals in each.` : `${ready} of ${all.length} levels are ready to play.`),
     ),
   );
   let left = false;

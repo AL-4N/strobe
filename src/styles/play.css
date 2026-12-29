@@ -162,13 +162,6 @@
   border-color: var(--on);
 }
 
-/* With the note open there is still room to play beside it. */
-@media (min-width: 68.01rem) {
-  .play[data-note] :is(.play-top, .play-bottom) {
-    padding-right: calc(25rem + var(--edge));
-  }
-}
-
 .play-bottom {
   container: bar / inline-size;
   grid-row: 3;
@@ -210,6 +203,50 @@
   font-size: var(--text-l);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+.dock[data-controls='3'] {
+  grid-template-columns: repeat(3, minmax(9rem, 15rem)) minmax(11rem, 16rem) auto;
+  gap: 1rem clamp(1rem, 2vw, 2.25rem);
+}
+
+.picker {
+  grid-column: 1 / -1;
+  display: flex;
+  min-height: 2.5rem;
+  margin-top: 0.3rem;
+  border: 2px solid currentColor;
+  border-radius: 1.35rem;
+  overflow: hidden;
+}
+
+.picker button {
+  flex: 1 1 auto;
+  padding: 0.35rem 0.5rem;
+  font-size: var(--text-s);
+  font-weight: 600;
+  line-height: 1.15;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.picker button + button {
+  border-left: 2px solid currentColor;
+}
+
+.picker button:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.picker button[aria-pressed='true'] {
+  color: var(--off);
+  background: var(--on);
+}
+
+.picker button:focus-visible {
+  outline-offset: -5px;
+  box-shadow: none;
 }
 
 .slide {
@@ -355,17 +392,21 @@
   display: none;
 }
 
+/* "Why it works": one step at a time, with the scene moving in beside it. */
 .note {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   inset: 0 0 0 auto;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   width: min(25rem, 100%);
-  padding: clamp(1.25rem, 4vh, 2.5rem) 1.75rem 2rem;
-  overflow-y: auto;
   color: var(--ink);
   background: var(--chalk);
   box-shadow: -1rem 0 2.5rem rgb(29 26 61 / 0.25);
   animation: slide-in 0.45s var(--settle);
+
+  --on: var(--ink);
+  --off: var(--chalk);
 }
 
 .note[hidden] {
@@ -378,8 +419,24 @@
   }
 }
 
+/* The controls would act on a scene that is busy explaining. */
+.play[data-touring] :is(.play-bottom, .goals, .brief, .tools) {
+  display: none;
+}
+
+.step {
+  overflow-y: auto;
+  padding: clamp(1rem, 3.5vh, 2.25rem) 1.75rem 1rem;
+}
+
+.step-count {
+  margin-bottom: 0.5rem;
+  font-size: var(--text-s);
+  font-weight: 600;
+}
+
 .note h2 {
-  margin: 0 3rem 1rem 0;
+  margin: 0 2rem 0.8rem 0;
   font-size: 1.75rem;
   font-weight: 800;
   line-height: 1.1;
@@ -391,29 +448,116 @@
   box-shadow: none;
 }
 
-.note p {
+.step-body p,
+.hint {
   font-size: 1.125rem;
   line-height: 1.5;
 }
 
-.note p + p {
-  margin-top: 0.9rem;
+.hint:not(:empty) {
+  margin-top: 1rem;
+  padding: 0.7rem 0.9rem;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  background: var(--wall);
+  border-radius: 0.75rem;
+}
+
+.ask:has(.reply:not(:empty)) {
+  margin-bottom: 1.1rem;
+  padding-bottom: 1.1rem;
+  border-bottom: 2px solid var(--wall);
+}
+
+.ask > p:first-child {
+  font-weight: 700;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+
+.choices button {
+  padding: 0.5rem 0.9rem;
+  font-weight: 600;
+  background: transparent;
+  border: 2px solid var(--ink);
+  border-radius: 1.4rem;
+  cursor: pointer;
+}
+
+.choices button:hover {
+  background: var(--wall);
+}
+
+.choices [data-picked] {
+  background: var(--wall);
+}
+
+.choices [data-right] {
+  color: var(--chalk);
+  background: var(--ink);
+}
+
+.reply:not(:empty) {
+  margin-top: 0.7rem;
 }
 
 .equation {
-  margin: 1.1rem 0;
+  margin: 1rem 0;
   font-size: 1.5rem;
   overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .equation math {
   font-family: 'STIX Two Math', math;
 }
 
+.scrub {
+  grid-template-columns: 1fr;
+  gap: 0;
+  margin-top: 1rem;
+  font-weight: 600;
+}
+
+.step-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1.75rem max(1.1rem, env(safe-area-inset-bottom));
+  border-top: 2px solid var(--wall);
+}
+
+.step-nav button {
+  padding: 0.7rem 1.4rem 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.1;
+  background: transparent;
+  border: 2px solid var(--ink);
+  border-radius: 99rem;
+  cursor: pointer;
+}
+
+.step-nav [hidden] {
+  display: none;
+}
+
+.step-nav .step-next {
+  margin-left: auto;
+  color: var(--chalk);
+  background: var(--ink);
+}
+
 .note-close {
   position: absolute;
-  top: 1rem;
-  right: 1rem;
+  z-index: 1;
+  top: 0.75rem;
+  right: 0.75rem;
   width: 2.75rem;
   height: 2.75rem;
   font-size: 1.75rem;
@@ -426,6 +570,43 @@
 
 .note-close:hover {
   background: var(--wall);
+}
+
+/* Names on the arrows in a close-up. */
+.pins {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.1rem 0.6rem 0.2rem;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--chalk);
+  border: 0;
+  border-radius: 99rem;
+  box-shadow: 0 0.15rem 0.5rem rgb(29 26 61 / 0.3);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.pin[data-color='blue'] {
+  color: #2442bd;
+}
+
+.pin[data-color='red'] {
+  color: #b02a14;
+}
+
+.pin sub {
+  font-size: 0.7em;
 }
 
 .play-error {
@@ -460,7 +641,8 @@
 }
 
 @container bar (max-width: 58rem) {
-  .dock {
+  .dock,
+  .dock[data-controls='3'] {
     grid-template-columns: 1fr 1fr;
   }
 
@@ -471,9 +653,10 @@
 }
 
 @container bar (max-width: 36rem) {
-  .dock {
+  .dock,
+  .dock[data-controls='3'] {
     grid-template-columns: 1fr;
-    gap: 0.6rem;
+    gap: 0.45rem;
   }
 }
 
@@ -529,16 +712,45 @@
   }
 
   .headline {
-    margin-bottom: 0.25rem;
-    font-size: 1.6rem;
+    margin-bottom: 0.3rem;
+    font-size: 1.35rem;
   }
 
+  /* Name and value on the left, slider beside them, to leave the scene as much room as possible. */
   .control {
+    grid-template-columns: 6.75rem minmax(0, 1fr);
+    column-gap: 0.75rem;
     font-size: var(--text-s);
+    line-height: 1.2;
   }
 
   .control output {
-    font-size: 1.15rem;
+    grid-area: 2 / 1;
+    font-size: 1.1rem;
+  }
+
+  .control > span {
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+
+  .control :is(.slide, .picker) {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+  }
+
+  .picker {
+    min-height: 2.3rem;
+    margin-top: 0;
+  }
+
+  .slide {
+    gap: 0.4rem;
+  }
+
+  /* Once you've had a go you know what to do, and the result needs the space. */
+  .play[data-tried] .brief {
+    display: none;
   }
 
   .slide input,
@@ -578,9 +790,37 @@
   .note {
     inset: auto 0 0;
     width: 100%;
-    max-height: 62dvh;
+    max-height: 56dvh;
     border-radius: 1.25rem 1.25rem 0 0;
     animation-name: rise;
+  }
+
+  .step {
+    padding: 1rem 1.1rem 0.75rem;
+  }
+
+  .note h2 {
+    margin-bottom: 0.5rem;
+    font-size: 1.35rem;
+  }
+
+  .step-body p,
+  .hint {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .equation {
+    margin: 0.6rem 0;
+    font-size: 1.25rem;
+  }
+
+  .step-nav {
+    padding: 0.6rem 1.1rem max(0.7rem, env(safe-area-inset-bottom));
+  }
+
+  .pin {
+    font-size: 1.1rem;
   }
 
   @keyframes rise {
