@@ -18,3 +18,8 @@ it('shows the map without waiting for the 3D code', () => {
   expect(files).toContain('src/screens/rack.ts');
   expect(files.filter((file) => file.startsWith('three') || file.startsWith('src/stage/'))).toEqual([]);
 });
+
+it('never tells browsers to keep a file without checking, so a bad update heals on reload', () => {
+  const rules = readFileSync('public/_headers', 'utf8').split('\n').filter((line) => !line.startsWith('#'));
+  expect(rules.join('\n')).not.toMatch(/cache-control/i);
+});

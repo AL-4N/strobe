@@ -1,5 +1,6 @@
-/assets/*
-  Cache-Control: public, max-age=31556952, immutable
+# Leave caching on Cloudflare's default, which asks "has this changed?" on every visit.
+# Never add "immutable": while a new version rolls out, a server that lacks a file sends
+# the game page in its place, and a browser would then keep that wrong file for good.
 
 # The page may only run its own code and may not talk to any other site.
 /*
