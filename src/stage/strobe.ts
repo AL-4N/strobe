@@ -1,0 +1,49 @@
+import * as THREE from 'three';
+
+/**
+ * The look of the whole project: a strobe photograph. Every fixed slice of time
+ * leaves a solid copy of the moving object behind, so wide gaps mean fast.
+ *
+ * Nothing on screen ever flashes. Real strobe lights can trigger seizures, so
+ * exposures only ever add a still object. Keep it that way.
+ */
+export class Strobe {
+  private readonly shots: { mesh: THREE.InstancedMesh; fade: { value: number } }[];
+
+  /** Keeps the latest run at full color, and `keep - 1` earlier runs faded toward the paper. */
+  constructor(parent: THREE.Object3D, object: THREE.Mesh, paper: THREE.Color, keep = 3, capacity = 120) {
+    this.shots = Array.from({ length: keep }, () => {
+      const fade = { value: 0 };
+      const material = (object.material as THREE.Material).clone();
+      // Mixes in the paper after vertex colors, so painted models fade evenly.
+      material.onBeforeCompile = (shader) => {
+        shader.uniforms.uFade = fade;
+        shader.uniforms.uPaper = { value: paper };
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', '#include <common>\nuniform float uFade;\nuniform vec3 uPaper;')
+          .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, uPaper, uFade);');
+      };
+      const mesh = new THREE.InstancedMesh(object.geometry.clone(), material, capacity);
+      mesh.count = 0;
+      mesh.castShadow = mesh.receiveShadow = true;
+      mesh.frustumCulled = false;
+      parent.add(mesh);
+      return { mesh, fade };
+    });
+  }
+
+  /** Starts a new run. The oldest one is wiped. */
+  begin() {
+    this.shots.unshift(this.shots.pop()!);
+    this.shots[0]!.mesh.count = 0;
+    this.shots.forEach((shot, age) => (shot.fade.value = age === 0 ? 0 : 0.42 + 0.2 * age));
+  }
+
+  expose(object: THREE.Object3D) {
+    const { mesh } = this.shots[0]!;
+    if (mesh.count >= mesh.instanceMatrix.count) return;
+    object.updateMatrix();
+    mesh.setMatrixAt(mesh.count++, object.matrix);
+    mesh.instanceMatrix.needsUpdate = true;
+  }
+}

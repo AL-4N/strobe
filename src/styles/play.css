@@ -1,0 +1,604 @@
+.play {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100dvh;
+  overflow: hidden;
+  color: var(--on);
+  background: var(--paper);
+  view-transition-name: paper;
+
+  --on: var(--ink);
+  --off: var(--chalk);
+}
+
+.play[data-ink='light'] {
+  --on: var(--chalk);
+  --off: var(--ink);
+}
+
+.play canvas {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.35s;
+  cursor: grab;
+  touch-action: none;
+}
+
+.play canvas[data-ready] {
+  opacity: 1;
+}
+
+.play canvas[data-walking] {
+  cursor: move;
+}
+
+.play canvas:active {
+  cursor: grabbing;
+}
+
+/* The interface floats over the scene, but only its own parts catch the pointer. */
+.play-top,
+.play-bottom {
+  position: relative;
+  padding: var(--edge);
+  pointer-events: none;
+}
+
+.play-top > *,
+.dock > * {
+  pointer-events: auto;
+}
+
+.play-top {
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 25rem) minmax(0, 24rem) auto;
+  justify-content: space-between;
+  align-items: start;
+  gap: 1rem clamp(1.5rem, 4vw, 4rem);
+  padding-block: clamp(0.9rem, 2.4vh, 1.5rem) 0;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-block: 0.25rem;
+  font-size: var(--text-m);
+  text-decoration: none;
+}
+
+.back::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid currentColor;
+  border-width: 0 0 2.5px 2.5px;
+  rotate: 45deg;
+  transition: translate 0.2s var(--settle);
+}
+
+.back:hover::before {
+  translate: -3px 0;
+}
+
+.play h1 {
+  font-size: var(--text-xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.brief {
+  margin-top: 0.4rem;
+  font-size: var(--text-m);
+  line-height: 1.35;
+}
+
+.goals {
+  display: grid;
+  gap: 0.45rem;
+  padding-top: 0.45rem;
+  font-size: var(--text-m);
+  line-height: 1.3;
+}
+
+.goals li {
+  display: grid;
+  grid-template-columns: 1.15rem 1fr;
+  gap: 0.6rem;
+}
+
+.goals i {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.12rem;
+  border: 2.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.goals [data-met] i {
+  background: currentColor;
+}
+
+.goals [data-met='new'] i {
+  animation: drop-in 0.6s var(--settle);
+}
+
+@keyframes drop-in {
+  from {
+    transform: translateY(-1.8rem) scale(0.7);
+  }
+  55% {
+    transform: translateY(0) scale(1.35, 0.75);
+  }
+}
+
+.tools {
+  display: grid;
+  justify-items: stretch;
+  gap: 0.5rem;
+}
+
+.quiet {
+  padding: 0.55rem 1rem;
+  font-size: var(--text-m);
+  font-weight: 600;
+  background: transparent;
+  border: 2px solid currentColor;
+  border-radius: 99rem;
+  cursor: pointer;
+}
+
+.quiet:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.quiet[aria-pressed='true'] {
+  color: var(--off);
+  background: var(--on);
+  border-color: var(--on);
+}
+
+/* With the note open there is still room to play beside it. */
+@media (min-width: 68.01rem) {
+  .play[data-note] :is(.play-top, .play-bottom) {
+    padding-right: calc(25rem + var(--edge));
+  }
+}
+
+.play-bottom {
+  container: bar / inline-size;
+  grid-row: 3;
+  padding-top: 0;
+  padding-bottom: max(var(--edge), env(safe-area-inset-bottom));
+}
+
+.headline {
+  min-height: 1.2em;
+  margin-bottom: 0.6rem;
+  font-size: clamp(1.9rem, 1.2rem + 2.6vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.dock {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(12rem, 17rem)) minmax(12rem, 20rem) auto;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1rem clamp(1.25rem, 3vw, 3rem);
+}
+
+.control {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  font-size: var(--text-m);
+}
+
+.play var {
+  font-family: 'STIX Two Text', 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 1.12em;
+}
+
+.control output {
+  font-size: var(--text-l);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.slide {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.nudge {
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1;
+  background: transparent;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.nudge:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.slide input {
+  appearance: none;
+  width: 100%;
+  height: 2.5rem;
+  background:
+    linear-gradient(currentColor, currentColor) 0 50% / calc(var(--fill) * 100%) 6px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 50% / 100% 2px no-repeat;
+  cursor: pointer;
+}
+
+.slide input::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fff 30%, #dcdfea);
+  box-shadow: 0 0.2rem 0.5rem rgb(29 26 61 / 0.45);
+}
+
+.slide input::-moz-range-thumb {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fff 30%, #dcdfea);
+  box-shadow: 0 0.2rem 0.5rem rgb(29 26 61 / 0.45);
+}
+
+.control :disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.readouts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  padding-bottom: 0.9rem;
+  font-size: var(--text-m);
+}
+
+.readouts dd {
+  margin: 0;
+}
+
+.reading {
+  display: block;
+  font-size: var(--text-l);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  position: relative;
+  display: block;
+  height: 6px;
+  margin-top: 0.35rem;
+  background: linear-gradient(currentColor, currentColor) 0 50% / 100% 2px no-repeat;
+}
+
+.bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  transform-origin: left;
+  transform: scaleX(var(--amount));
+}
+
+.bar.signed::after {
+  left: 50%;
+}
+
+.actions {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.go {
+  min-width: 10rem;
+  padding: 0.95rem 1.75rem 1.05rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--off);
+  background: var(--on);
+  border: 0;
+  border-radius: 99rem;
+  cursor: pointer;
+  transition: scale 0.15s var(--settle);
+}
+
+.go:hover {
+  scale: 1.03;
+}
+
+.go:active {
+  scale: 0.96;
+}
+
+.go[aria-disabled='true'] {
+  opacity: 0.45;
+  scale: 1;
+  cursor: default;
+}
+
+.next {
+  order: -1;
+  padding-block: 0.4rem;
+  text-align: center;
+  font-size: var(--text-m);
+  font-weight: 700;
+}
+
+.next[hidden] {
+  display: none;
+}
+
+.note {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 0 auto;
+  width: min(25rem, 100%);
+  padding: clamp(1.25rem, 4vh, 2.5rem) 1.75rem 2rem;
+  overflow-y: auto;
+  color: var(--ink);
+  background: var(--chalk);
+  box-shadow: -1rem 0 2.5rem rgb(29 26 61 / 0.25);
+  animation: slide-in 0.45s var(--settle);
+}
+
+.note[hidden] {
+  display: none;
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+.note h2 {
+  margin: 0 3rem 1rem 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.note h2:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.note p {
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.note p + p {
+  margin-top: 0.9rem;
+}
+
+.equation {
+  margin: 1.1rem 0;
+  font-size: 1.5rem;
+  overflow-x: auto;
+}
+
+.equation math {
+  font-family: 'STIX Two Math', math;
+}
+
+.note-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 1.75rem;
+  line-height: 1;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.note-close:hover {
+  background: var(--wall);
+}
+
+.play-error {
+  position: relative;
+  grid-row: 2;
+  align-self: center;
+  max-width: 34rem;
+  padding: 0 var(--edge);
+  font-size: var(--text-l);
+}
+
+@media (max-width: 68rem) {
+  .play-top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .tools {
+    position: absolute;
+    top: 1rem;
+    right: var(--edge);
+  }
+
+  .play-title {
+    grid-column: 1 / -1;
+    padding-right: 11rem;
+  }
+
+  .goals {
+    grid-column: 1 / -1;
+    padding-top: 0;
+  }
+}
+
+@container bar (max-width: 58rem) {
+  .dock {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .actions {
+    align-self: stretch;
+    align-content: end;
+  }
+}
+
+@container bar (max-width: 36rem) {
+  .dock {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .play-title {
+    padding-right: 0;
+  }
+
+  .tools {
+    grid-auto-flow: column;
+    position: static;
+    grid-column: 1 / -1;
+    justify-content: start;
+  }
+
+  .quiet {
+    padding: 0.4rem 0.6rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .play-top {
+    gap: 0.6rem;
+  }
+
+  .play h1 {
+    font-size: 1.6rem;
+  }
+
+  .back,
+  .brief,
+  .goals {
+    font-size: var(--text-s);
+  }
+
+  .brief {
+    margin-top: 0.2rem;
+  }
+
+  .goals {
+    gap: 0.2rem;
+  }
+
+  .goals li {
+    grid-template-columns: 0.95rem 1fr;
+    gap: 0.5rem;
+  }
+
+  .goals i {
+    width: 0.95rem;
+    height: 0.95rem;
+    border-width: 2px;
+  }
+
+  .headline {
+    margin-bottom: 0.25rem;
+    font-size: 1.6rem;
+  }
+
+  .control {
+    font-size: var(--text-s);
+  }
+
+  .control output {
+    font-size: 1.15rem;
+  }
+
+  .slide input,
+  .nudge {
+    height: 2.4rem;
+  }
+
+  .nudge {
+    width: 2.4rem;
+  }
+
+  .readouts > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: var(--text-s);
+  }
+
+  .reading {
+    font-size: 1rem;
+  }
+
+  .bar {
+    display: none;
+  }
+
+  .go {
+    padding-block: 0.8rem 0.85rem;
+    font-size: 1.3rem;
+  }
+
+  .readouts {
+    padding-bottom: 0.3rem;
+  }
+
+  .note {
+    inset: auto 0 0;
+    width: 100%;
+    max-height: 62dvh;
+    border-radius: 1.25rem 1.25rem 0 0;
+    animation-name: rise;
+  }
+
+  @keyframes rise {
+    from {
+      transform: translateY(100%);
+    }
+  }
+}
+
+/* Phones on their side. */
+@media (max-height: 32rem) {
+  .brief,
+  .headline:empty {
+    display: none;
+  }
+
+  .goals {
+    gap: 0.1rem;
+    font-size: var(--text-s);
+  }
+}

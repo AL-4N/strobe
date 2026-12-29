@@ -1,0 +1,30 @@
+type Child = Node | string | null | undefined | false;
+type Props = Record<string, unknown>;
+
+/**
+ * Small element builder. `on*` functions become listeners, `style` takes an
+ * object (CSS variables included), everything else is set as an attribute.
+ */
+export function h<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  props: Props = {},
+  ...children: Child[]
+): HTMLElementTagNameMap[K] {
+  const element = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (value === undefined || value === null || value === false) continue;
+    if (key.startsWith('on') && typeof value === 'function') {
+      element.addEventListener(key.slice(2).toLowerCase(), value as EventListener);
+    } else if (key === 'style') {
+      for (const [name, setting] of Object.entries(value as Record<string, string | number>)) {
+        element.style.setProperty(name, String(setting));
+      }
+    } else {
+      element.setAttribute(key, value === true ? '' : String(value));
+    }
+  }
+  for (const child of children) if (child) element.append(child);
+  return element;
+}
+
+export const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

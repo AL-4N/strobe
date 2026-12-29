@@ -1,0 +1,250 @@
+.rack {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(#eef0f5, var(--wall) 45%, #d9dde7);
+}
+
+/* The 3D set, once it is ready. Until then, and without WebGL, the rules below
+   draw the same rolls flat. Sizes and positions come from this file either way. */
+.rack > canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.rack[data-studio] :is(.roll, .paper) {
+  background: none;
+  box-shadow: none;
+}
+
+.rack[data-studio] .strips::before {
+  display: none;
+}
+
+.rack[data-studio] .paper {
+  animation: reveal 0.5s backwards;
+  animation-delay: calc(0.45s + var(--order) * 70ms);
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+  }
+}
+
+.rack[data-wound] .paper {
+  transform: translateY(-100%);
+  animation: none;
+}
+
+.rack-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding: clamp(1rem, 2.6vh, 1.75rem) var(--edge) clamp(1rem, 2.4vh, 1.5rem);
+}
+
+.wordmark {
+  font-size: var(--text-xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.courses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  font-size: var(--text-m);
+}
+
+.courses a {
+  padding: 0.4rem 0;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+
+.courses a:hover {
+  border-color: var(--steel);
+}
+
+.courses a[aria-current] {
+  font-weight: 700;
+  border-color: currentColor;
+}
+
+.lost {
+  padding: 0 var(--edge) 1rem;
+  font-size: var(--text-m);
+}
+
+/* The rail scrolls sideways when the rolls run out of wall. */
+.rail {
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 calc(var(--edge) + 0.5rem) 5rem;
+}
+
+.strips {
+  --roll: 2.5rem;
+  position: relative;
+  display: flex;
+  gap: clamp(0.5rem, 1vw, 1rem);
+  width: max-content;
+  min-width: 100%;
+}
+
+/* The steel pole every roll hangs on. */
+.strips::before {
+  content: '';
+  position: absolute;
+  inset-inline: calc(var(--edge) * -1);
+  top: calc(var(--roll) / 2 - 0.3rem);
+  height: 0.6rem;
+  background: linear-gradient(#f5f6fa, #a4abbd 55%, #7c8399);
+}
+
+.strip {
+  flex: 1 0 9.25rem;
+  position: relative;
+  color: var(--ink);
+}
+
+.strip[data-ink='light'] {
+  color: var(--chalk);
+}
+
+.roll {
+  position: relative;
+  z-index: 1;
+  height: var(--roll);
+  margin-inline: -0.2rem;
+  border-radius: 0.2rem;
+  background:
+    linear-gradient(
+      rgb(0 0 0 / 0.16),
+      rgb(255 255 255 / 0.42) 26%,
+      rgb(255 255 255 / 0.08) 52%,
+      rgb(20 10 50 / 0.36)
+    ),
+    var(--paper);
+  box-shadow: 0 0.6rem 0.9rem -0.4rem rgb(29 26 61 / 0.45);
+}
+
+/* Shows the sheet below the roll and hides whatever is still wound on it. */
+.pull {
+  clip-path: inset(0 -2rem -3rem -2rem);
+}
+
+.paper {
+  /* Length is proportional to the unit's share of the exam and nothing else. */
+  height: calc(var(--share) * clamp(1.8rem, 3.45vh, 2.4rem));
+  position: relative;
+  padding: 1.9rem 0.85rem 1rem;
+  background:
+    linear-gradient(rgb(20 10 50 / 0.2), transparent 1.4rem),
+    linear-gradient(transparent calc(100% - 1.6rem), rgb(255 255 255 / 0.22) calc(100% - 0.7rem), rgb(20 10 50 / 0.12)),
+    var(--paper);
+  box-shadow: 0.35rem 0.9rem 1.4rem -0.5rem rgb(29 26 61 / 0.38);
+  animation: unroll 0.9s var(--settle) backwards;
+  animation-delay: calc(var(--order) * 45ms);
+  transition: translate 0.35s var(--settle);
+}
+
+@keyframes unroll {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+/* On the way into a level this sheet becomes the whole backdrop, so give it its color back. */
+.strip[data-leaving] .paper {
+  background: var(--paper) !important;
+  view-transition-name: paper;
+}
+
+.paper h2 {
+  font-size: var(--text-l);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.share {
+  font-size: var(--text-s);
+}
+
+.paper ul {
+  margin-top: 0.85rem;
+  display: grid;
+  gap: 0.55rem;
+  font-size: var(--text-s);
+  line-height: 1.25;
+}
+
+.planned {
+  opacity: 0.86;
+}
+
+.level-link {
+  display: block;
+  margin: 0 -0.5rem;
+  padding: 0.6rem 0.65rem 0.65rem;
+  font-size: var(--text-m);
+  font-weight: 700;
+  line-height: 1.15;
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--chalk);
+  border-radius: 0.5rem;
+  box-shadow: 0 0.25rem 0.5rem -0.15rem rgb(29 26 61 / 0.35);
+  transition: translate 0.2s var(--settle);
+}
+
+.level-link:hover {
+  translate: 0 -2px;
+}
+
+.level-link:active {
+  translate: 0 1px;
+}
+
+.balls {
+  display: flex;
+  gap: 0.3rem;
+  margin-top: 0.5rem;
+}
+
+.balls i {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+}
+
+.balls i[data-met] {
+  background: var(--ink);
+}
+
+.rack-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  padding: 0 var(--edge) 1.25rem;
+  font-size: var(--text-m);
+}
+
+@media (max-width: 40rem) {
+  .courses {
+    gap: 0 1.1rem;
+    font-size: var(--text-s);
+  }
+}
