@@ -787,14 +787,6 @@
     padding-bottom: 0.3rem;
   }
 
-  .note {
-    inset: auto 0 0;
-    width: 100%;
-    max-height: 56dvh;
-    border-radius: 1.25rem 1.25rem 0 0;
-    animation-name: rise;
-  }
-
   .step {
     padding: 1rem 1.1rem 0.75rem;
   }
@@ -822,11 +814,22 @@
   .pin {
     font-size: 1.1rem;
   }
+}
 
-  @keyframes rise {
-    from {
-      transform: translateY(100%);
-    }
+/* Tall windows have more room below the scene than beside it. */
+@media (max-width: 40rem), (max-width: 60rem) and (orientation: portrait) {
+  .note {
+    inset: auto 0 0;
+    width: 100%;
+    max-height: 56dvh;
+    border-radius: 1.25rem 1.25rem 0 0;
+    animation-name: rise;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(100%);
   }
 }
 
