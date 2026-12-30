@@ -15,7 +15,7 @@ export const physicsCMechanics: Course = {
       weight: [10, 15],
       paper: 'pink',
       toy: 'arc',
-      levels: [levels.twoWaysThere],
+      levels: [levels.twoWaysThere, levels.smoothRide],
     },
     {
       number: 2,
@@ -42,7 +42,7 @@ export const physicsCMechanics: Course = {
       weight: [10, 20],
       paper: 'tomato',
       toy: 'cradle',
-      levels: [levels.areaUnderTheHit],
+      levels: [levels.areaUnderTheHit, levels.notInTheMiddle],
     },
     {
       number: 5,
@@ -60,7 +60,7 @@ export const physicsCMechanics: Course = {
       weight: [10, 15],
       paper: 'cobalt',
       toy: 'top',
-      levels: [levels.offCenterHit],
+      levels: [levels.offCenterHit, levels.intoOrbit],
     },
     {
       number: 7,

@@ -89,6 +89,7 @@ export default defineLevel({
         const s = Math.min(1, t / SLOW);
         return { s, on: t > 0 && t < SLOW, force: t < SLOW ? peak * pulse(shape, s) : 0, v: speed * (soFar(shape, s) / soFar(shape, 1)), x: START + 0.12 * s * s + Math.max(0, t - SLOW) * roll };
       },
+      sounds: [{ at: 0, play: 'whoosh', last: SLOW, loud: 0.3 + peak / 280 }],
       result: {
         headline: hit ? `It left at ${speed.toFixed(1)} m/s` : `It left at ${speed.toFixed(1)} m/s, ${speed > WANTED ? 'too fast' : 'too slow'}`,
         met: met({ four: hit, triangle: hit && shape === 1, soft: hit && peak <= 50 }),

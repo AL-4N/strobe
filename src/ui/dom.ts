@@ -28,3 +28,6 @@ export function h<K extends keyof HTMLElementTagNameMap>(
 }
 
 export const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Text between asterisks is a physics symbol: "the loop is *2R* tall". */
+export const withSymbols = (text: string) => text.split('*').map((part, i) => (i % 2 ? h('var', {}, part) : part));

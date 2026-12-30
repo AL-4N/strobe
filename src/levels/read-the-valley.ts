@@ -126,6 +126,7 @@ export default defineLevel({
       time: slide.time,
       marks: { climb: (turn || top) * 0.62, turn: turn || slide.time, top: top || slide.time },
       at: slide.at,
+      sounds: [{ at: 0, play: 'scrape', loud: 0.35, last: slide.time }],
       result: {
         headline: escapes ? `It got away, doing ${last.toFixed(1)} m/s at the top` : onFlag ? 'Turned around right at the flag' : `Trapped. It turns back ${Math.abs(edge - MARK).toFixed(2)} m ${edge < MARK ? 'before' : 'past'} the flag`,
         met: met({ trap: !escapes && speed >= 4 - 1e-6, flag: onFlag, creep: escapes && last < 1 }),

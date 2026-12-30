@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { overlaps, poseOf, type Pose } from '../stage/copies.ts';
 import type { Stage } from '../stage/stage.ts';
 import { toMathML } from '../ui/math.ts';
 import { levels } from './catalogue.ts';
 import type { PlannedLevel } from './kit.ts';
-import type { Level, Look, Result, Step, Values } from './types.ts';
+import type { Cue, Level, Look, Result, Step, Values } from './types.ts';
 
 /** Props paint labels on canvases. There's no page here, so give them one that ignores everything. */
 beforeAll(() => {
@@ -35,6 +36,22 @@ function* settings(level: Level): Generator<Values> {
     }
     yield values;
   }
+}
+
+/** Every strobe copy on screen, sorted by the object it copies. */
+function copiesIn(props: THREE.Group) {
+  const found = new Map<string, Pose[]>();
+  props.traverse((mesh) => {
+    if (!(mesh instanceof THREE.InstancedMesh) || mesh.name !== 'copies') return;
+    const poses = found.get(mesh.userData.of) ?? [];
+    for (let i = 0; i < mesh.count; i++) {
+      const matrix = new THREE.Matrix4();
+      mesh.getMatrixAt(i, matrix);
+      if (matrix.getMaxScaleOnAxis() > 0) poses.push(poseOf(mesh, matrix));
+    }
+    found.set(mesh.userData.of, poses);
+  });
+  return [...found.values()];
 }
 
 const finite = ({ focus, forces }: Look) => [focus.left, focus.right, focus.bottom, focus.top, ...forces.flatMap(({ x, y, by }) => [x, y, ...by])].every(Number.isFinite);
@@ -72,10 +89,13 @@ describe.each(Object.values(levels).map((entry) => [entry.id, entry] as const))(
 
   it('plays to the end and says what happened', () => {
     const results: Result[] = [];
-    const scene = level.build(fakeStage(), (result) => results.push(result));
+    const stage = fakeStage();
+    let heard: Cue[] = [];
+    const scene = level.build(stage, (result) => results.push(result), (cue) => heard.push(cue));
     scene.overlay(true);
     for (const pick of ['start', 'min', 'max'] as const) {
       const values = Object.fromEntries(level.controls.map((control) => [control.id, control[pick]]));
+      heard = [];
       scene.set(values);
       scene.run();
       let frames = 0;
@@ -88,6 +108,17 @@ describe.each(Object.values(levels).map((entry) => [entry.id, entry] as const))(
         expect(Number.isFinite(amount)).toBe(true);
       }
       expect(Object.values(scene.drag({ x: 1, y: 1 })).every(Number.isFinite)).toBe(true);
+      expect(heard.length, `${pick}: can be heard`).toBeGreaterThan(0);
+      expect(heard.length, `${pick}: isn't a racket`).toBeLessThan(45);
+      if (planned(level)) expect(heard, 'every sound falls inside the run').toHaveLength(level.plan(values).sounds!.length);
+      for (const { at, loud = 1, pitch = 440, last = 0 } of heard) {
+        expect([at >= 0, loud >= 0, loud <= 1.2, pitch >= 40, pitch <= 4000, last >= 0, last < 30], JSON.stringify({ at, loud, pitch, last })).not.toContain(false);
+      }
+      // Runs follow one another here, so this also catches a new run piling onto the last one.
+      for (const poses of copiesIn(stage.props)) {
+        const merged = poses.flatMap((pose, i) => poses.slice(i + 1).filter((other) => overlaps(pose, other)));
+        expect(merged.length, `${pick}: copies that run into each other`).toBe(0);
+      }
     }
     expect(results).toHaveLength(3);
   });
@@ -111,7 +142,12 @@ describe.each(Object.values(levels).map((entry) => [entry.id, entry] as const))(
           expect(look.focus.top).toBeGreaterThan(look.focus.bottom);
           arrows += look.forces.length;
         }
-        if (step.math) expect(toMathML(step.math)).not.toContain('undefined');
+        if (step.math) {
+          expect(toMathML(step.math)).not.toContain('undefined');
+          // Roots are written sqrt{...}, a derivative as {dv}/{dt}, and whole words need room around them.
+          const plain = step.math.replace(/_"[^"]*"/g, '');
+          expect(plain).not.toMatch(/√|d\p{L}\/d\p{L}|[^ ] ?"[^"]{2,}"|"[^"]{2,}" ?[^ ]/u);
+        }
         expect((step.text.match(/\*/g) ?? []).length % 2, `paired asterisks in "${step.title}"`).toBe(0);
         if (step.ask) expect(step.ask.choices[step.ask.right]).toBeDefined();
       }

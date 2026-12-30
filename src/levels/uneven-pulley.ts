@@ -92,6 +92,7 @@ export default defineLevel({
     return {
       time,
       at: (t) => ({ t, y: clamp(0.5 * a * t * t, -DROP, DROP) }),
+      sounds: [{ at: 0, play: 'click' }, ...(still || time >= 6 ? [] : [{ at: time, play: 'thud' as const }])],
       result: {
         headline: still ? 'Balanced, so nothing moved' : down ? (time < 6 ? `Landed at ${time.toFixed(2)} s` : 'Still falling after 6 s') : 'The left weight went up',
         met: met({ two: down && near(time, 2, 0.04), one: down && near(time, 1, 0.03), heavy: down && near(time, 2, 0.04) && left + right > 5 }),

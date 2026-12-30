@@ -101,6 +101,7 @@ export default defineLevel({
     return {
       time,
       at: (t) => ({ d: Math.min(LENGTH, fallen(t)), v: free ? G * t : top * (1 - Math.exp(-t / tau)), slug: Math.min(LENGTH, 0.5 * G * t * t), t }),
+      sounds: [{ at: slug, play: 'thud' }, { at: time, play: 'thud', loud: 0.6 }],
       result: {
         headline: free ? 'They landed together' : `The magnet took ${time.toFixed(1)} s, at ${(top * 100).toFixed(1)} cm/s`,
         met: met({ ten: near(top, 0.1, 0.003), aluminum: near(top, 0.1, 0.003) && pipe === 1, free }),
@@ -152,7 +153,7 @@ export default defineLevel({
     const height = (d: number) => top - d * SCALE + 0.05;
     const pair = (d: number, v: number, { pipe, wall, strength }: typeof SHOW) => {
       const ratio = Number.isFinite(steady(pipe, wall, strength)) ? v / steady(pipe, wall, strength) : 0;
-      return [arrow('gravity', LEFT, height(d), 0, -0.85), ...(ratio > 0.02 ? [arrow('magnetic', LEFT, height(d), 0, 0.85 * ratio, 'F_mag')] : [])];
+      return [arrow('gravity', LEFT, height(d), 0, -0.85), ...(ratio > 0.02 ? [arrow('induced', LEFT, height(d), 0, 0.85 * ratio, 'F_mag')] : [])];
     };
     return {
       bounds: { left: -2.9, right: 3.7, bottom: -0.7, top: 4.6 },

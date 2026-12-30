@@ -82,6 +82,7 @@ export default defineLevel({
     return {
       time,
       at: (t) => ({ t, x: place(values, t), v: values.velocity + values.acceleration * t }),
+      sounds: [{ at: 0, play: 'scrape', loud: 0.3, last: time }],
       result: {
         headline: match ? 'Right on the line' : time < END ? `Ran out of track after ${time.toFixed(1)} s` : `Up to ${worst.toFixed(1)} m off the line`,
         met: met({ place: right.start, slope: right.start && right.velocity, match }),

@@ -93,6 +93,11 @@ export default defineLevel({
       time: 5.2,
       marks: { peak },
       at: (t) => ({ t }),
+      sounds: [
+        // What the microphone hears: red on its own, then both together.
+        { at: (EAR - FRONT) / SHOWN, play: 'tone', pitch: frequency, loud: 0.5, last: arrive - (EAR - FRONT) / SHOWN },
+        { at: arrive, play: 'tone', pitch: frequency, loud: quiet ? 0 : loud, last: 5.2 - arrive },
+      ],
       result: {
         headline: quiet ? 'Silence' : loud >= 0.985 ? 'As loud as it gets' : `${Math.round(loud * 100)}% as loud as the two together could be`,
         met: met({ quiet, high: quiet && frequency >= 680, loud: loud >= 0.985 && offset >= 0.5 }),

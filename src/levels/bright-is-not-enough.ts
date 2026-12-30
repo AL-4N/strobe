@@ -91,6 +91,7 @@ export default defineLevel({
     return {
       time: TIME,
       at: (t) => ({ t }),
+      sounds: [{ at: 0, play: 'click' }, ...(free ? [1.2, 2, 2.8].map((at) => ({ at, play: 'ping' as const, pitch: 700 + 400 * extra, loud: 0.4 })) : [])],
       result: {
         headline: free ? `Electrons fly off with ${extra.toFixed(2)} eV each` : `Nothing. Each photon is ${(-extra).toFixed(2)} eV too weak`,
         met: met({ free, dim: free && brightness === 1, fast: extra >= 1 }),

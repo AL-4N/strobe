@@ -1,14 +1,20 @@
 import type { Unit, Course } from '../courses/types.ts';
 import type { PlayableEntry } from '../levels/catalogue.ts';
-import type { Level, LevelScene, Look, Result, Step, Values } from '../levels/types.ts';
+import type { Dare } from '../levels/dares.ts';
+import type { Question } from '../levels/one-shots.ts';
+import type { Control, Level, LevelScene, Look, Result, Step, Values } from '../levels/types.ts';
+import { challengeLink, readChallenge, send, type Challenge } from '../links.ts';
 import type { Screen } from '../main.ts';
-import { goalsMet, recordGoals } from '../progress.ts';
+import { goalsMet, hintsDone, recordGoals, wantsHints } from '../progress.ts';
 import { levelPath, rackPath, type Route } from '../router.ts';
+import { cheer, hush, play, setSound, soundOn, wake } from '../sound.ts';
 import type { ForceLayer } from '../stage/arrows.ts';
 import type { Stage } from '../stage/stage.ts';
 import { papers } from '../styles/papers.ts';
-import { controlDock } from '../ui/controls.ts';
-import { h, prefersReducedMotion } from '../ui/dom.ts';
+import { coach } from '../ui/coach.ts';
+import { amount, controlDock } from '../ui/controls.ts';
+import { h, prefersReducedMotion, withSymbols } from '../ui/dom.ts';
+import { said, shotDock } from '../ui/one-shot.ts';
 import { forcePins } from '../ui/pins.ts';
 import { tour } from '../ui/tour.ts';
 
@@ -24,7 +30,7 @@ export function playScreen({ course, unit, level: entry }: Extract<Route, { scre
       h(
         'div',
         { class: 'play-title' },
-        h('a', { class: 'back', href: rackPath(course) }, course.name),
+        h('div', { class: 'play-nav' }, h('a', { class: 'back', href: rackPath(course) }, course.name), soundButton()),
         h('h1', { tabindex: -1 }, entry.title),
       ),
     ),
@@ -35,10 +41,12 @@ export function playScreen({ course, unit, level: entry }: Extract<Route, { scre
 
   async function enter() {
     try {
-      const [level, { getStage }, { ForceLayer }] = await Promise.all([
+      const [level, { getStage }, { ForceLayer }, shots, { dares }] = await Promise.all([
         entry.load(),
         import('../stage/stage.ts'),
         import('../stage/arrows.ts'),
+        import('../levels/one-shots.ts'),
+        import('../levels/dares.ts'),
         // The rulers are drawn with this font, so it has to be here first.
         document.fonts.load('700 48px "Gabarito Variable"'),
       ]);
@@ -50,7 +58,12 @@ export function playScreen({ course, unit, level: entry }: Extract<Route, { scre
         fail('This level needs WebGL, and this browser has it turned off. Turn on hardware acceleration in the browser’s settings, then reload.');
         return;
       }
-      running = { stage, stop: mount(root, stage, level, (parent) => new ForceLayer(parent, 40), { course, unit, entry }) };
+      const extras: Extras = {
+        question: level.id in shots.oneShots ? (seed) => shots.question(level.id, level.controls, seed)! : undefined,
+        dare: dares[level.id],
+        challenge: readChallenge(location.search),
+      };
+      running = { stage, stop: mount(root, stage, level, (parent) => new ForceLayer(parent, 40), { course, unit, entry }, extras) };
     } catch (error) {
       console.error(error);
       if (!left) fail('This level didn’t load. Check your connection, then reload the page.');
@@ -67,13 +80,34 @@ export function playScreen({ course, unit, level: entry }: Extract<Route, { scre
     enter: () => void enter(),
     leave() {
       left = true;
+      hush();
       running?.stop();
       running?.stage.close();
     },
   };
 }
 
-function mount(root: HTMLElement, stage: Stage, level: Level, layerOn: (parent: Stage['props']) => ForceLayer, place: { course: Course; unit: Unit; entry: PlayableEntry }) {
+interface Extras {
+  /** Writes the one-shot question with this number, on levels that have them. */
+  question: ((seed: number) => Question) | undefined;
+  dare: Dare | undefined;
+  /** What came in with the link, if anything. */
+  challenge: Challenge;
+}
+
+function soundButton() {
+  const button = h('button', { type: 'button', class: 'sound', 'aria-label': 'Sound', 'aria-pressed': String(soundOn()) });
+  // Safe: a fixed drawing, not input.
+  button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="cone" d="M4 9.5h3.5L12.5 5v14l-5-4.5H4z"/><path class="waves" d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/><path class="cross" d="m16.2 9.6 4.8 4.8m0-4.8-4.8 4.8"/></svg>';
+  button.addEventListener('click', () => {
+    setSound(!soundOn());
+    button.setAttribute('aria-pressed', String(soundOn()));
+    play({ play: 'click' });
+  });
+  return button;
+}
+
+function mount(root: HTMLElement, stage: Stage, level: Level, layerOn: (parent: Stage['props']) => ForceLayer, place: { course: Course; unit: Unit; entry: PlayableEntry }, { question, dare, challenge }: Extras) {
   const { course, unit } = place;
   const top = root.querySelector<HTMLElement>('.play-top')!;
   let values: Values = Object.fromEntries(level.controls.map((control) => [control.id, control.start]));
@@ -85,12 +119,21 @@ function mount(root: HTMLElement, stage: Stage, level: Level, layerOn: (parent: 
   );
   const headline = h('p', { class: 'headline', role: 'status' });
 
-  root.querySelector('.play-title')!.append(h('p', { class: 'brief' }, level.brief));
+  const brief = h('p', { class: 'brief' }, level.brief);
+  root.querySelector('.play-title')!.append(brief);
 
   stage.open(root, unit.paper);
-  const scene: LevelScene = level.build(stage, finish);
+  const scene: LevelScene = level.build(stage, finish, play);
 
-  const dock = controlDock(level, values, { change, run });
+  const dock = controlDock(level, values, { change, run: () => run() });
+  const shotBox = shotDock(level.verb, { answer: takeShot, another: () => startShot() });
+  /** What the player set up themselves, kept while a one-shot borrows the scene. */
+  let own = values;
+  let shot: Question | undefined;
+  let reply: number | undefined;
+  let replay = false;
+  const after = h('div', { class: 'after' });
+  const dareControl = level.controls.find(({ id }) => id === dare?.control);
   const next = h('a', { class: 'next', hidden: true });
   dock.actions.append(next);
 
@@ -128,12 +171,24 @@ function mount(root: HTMLElement, stage: Stage, level: Level, layerOn: (parent: 
   const layer = h('button', { type: 'button', class: 'quiet', 'aria-pressed': 'false', onclick: toggleLayer }, level.overlayLabel);
   const walk = h('button', { type: 'button', class: 'quiet', 'aria-pressed': 'false', onclick: toggleWalk }, 'Look around');
   const why = h('button', { type: 'button', class: 'quiet', onclick: () => guide.toggle() }, 'Why it works');
-  top.append(h('ol', { class: 'goals', 'aria-label': 'Goals' }, ...goals.values()), h('div', { class: 'tools' }, layer, walk, why));
-  root.append(pins.root, h('footer', { class: 'play-bottom' }, headline, dock.root), guide.root);
+  const single = question && h('button', { type: 'button', class: 'quiet single', 'aria-pressed': 'false', onclick: () => (shot ? endShot() : startShot()) }, 'One shot');
+  const target = dare && dareControl && challenge.beat !== undefined ? within(dareControl, challenge.beat) : undefined;
+  const dared = target === undefined ? undefined : h('li', { class: 'dared' }, h('i', { 'aria-hidden': 'true' }), h('span', {}, `Challenge: ${dare!.say(amount(dareControl!, target))}`));
+  const list = h('ol', { class: 'goals', 'aria-label': 'Goals' }, dared, ...goals.values());
+  top.append(list, h('div', { class: 'tools' }, layer, walk, why, single));
+  root.append(pins.root, h('footer', { class: 'play-bottom' }, headline, after, dock.root, question && shotBox.root), guide.root);
   offerNext();
 
+  // Only for someone's very first level, and not when a friend sent them here to do something else.
+  const hints = wantsHints() && !Object.values(challenge).some((value) => value !== undefined) ? coach(root, hintsDone) : undefined;
+  let hinted: 'set' | 'go' | 'goals' = 'set';
+
   function change(next: Values) {
-    if (running || step) return;
+    if (running || step || shot) return;
+    if (hinted === 'set') {
+      hinted = 'go';
+      hints?.show({ at: dock.root.querySelector('.go')!, say: `Now press ${level.verb} and watch.` });
+    } else if (hinted === 'goals') hints?.finish();
     values = { ...values, ...next };
     dock.show(values);
     scene.set(values);
@@ -143,25 +198,122 @@ function mount(root: HTMLElement, stage: Stage, level: Level, layerOn: (parent: 
 
   function run() {
     if (running || step) return;
+    wake();
     running = true;
     dock.busy(true);
+    hints?.hide();
     root.dataset.tried = '';
     headline.textContent = '';
+    after.replaceChildren();
     scene.run();
     stage.wake();
   }
 
   function finish(result: Result) {
     running = false;
+    if (shot) return settle(result.headline);
     dock.busy(false);
     const fresh = result.met.filter((id) => !goalsMet(level.id).has(id));
     recordGoals(level.id, result.met);
     for (const id of fresh) goals.get(id)?.setAttribute('data-met', 'new');
+    const beaten = dared && result.met.includes(dare!.goal) && beats(values[dareControl!.id]!, target!);
+    if (beaten && !dared.hasAttribute('data-met')) dared.setAttribute('data-met', 'new');
+    if (fresh.length || beaten) cheer();
+    if (dare && result.met.includes(dare.goal)) {
+      const best = values[dareControl!.id]!;
+      after.replaceChildren(sendButton(beaten ? 'Send it back' : 'Challenge a friend', { beat: best }, `Can you do this? ${dare.say(amount(dareControl!, best))}.`));
+    }
+    if (hints && hinted !== 'goals') {
+      hinted = 'goals';
+      hints.show({ at: list, below: true, say: fresh.length ? 'You met a goal, so its circle filled in. Try the others.' : 'Each circle is a goal. Change something and go again until one fills in.' });
+    }
     headline.replaceChildren(
       result.headline,
       ...(fresh.length ? [h('span', { class: 'sr-only' }, `. Goal met: ${fresh.map((id) => level.goals.find((goal) => goal.id === id)?.text).join('; ')}`)] : []),
     );
     offerNext();
+  }
+
+  const beats = (value: number, than: number) => (dare!.want === 'less' ? value <= than + 1e-6 : value >= than - 1e-6);
+
+  /** One shot: the level picks the numbers, the player works out the missing one and gets a single run to prove it. */
+  function startShot(seed = 1 + Math.floor(Math.random() * 9999)) {
+    if (running || !question) return;
+    if (step) guide.close();
+    if (walking) toggleWalk();
+    hints?.finish();
+    if (!shot) own = values;
+    shot = question(seed);
+    reply = undefined;
+    replay = false;
+    root.dataset.shot = '';
+    single!.setAttribute('aria-pressed', 'true');
+    brief.replaceChildren(...withSymbols(shot.text));
+    headline.textContent = '';
+    after.replaceChildren();
+    values = { ...Object.fromEntries(level.controls.map(({ id, start }) => [id, start])), ...shot.given };
+    scene.set(values);
+    shotBox.ask(shot.control);
+    shotBox.focus();
+    stage.wake();
+  }
+
+  function takeShot(answer: number) {
+    reply = answer;
+    values = { ...values, [shot!.control.id]: shot!.setting(answer) };
+    scene.set(values);
+    run();
+  }
+
+  function settle(said: string) {
+    headline.textContent = said;
+    if (replay) return;
+    const { control, proved, answers, extreme, seed, close, setting } = shot!;
+    const right = proved(reply!, said);
+    if (right) cheer();
+    after.replaceChildren(
+      h('p', { role: 'status' }, verdict(control, reply!, right, answers.filter((answer) => !right || Math.abs(answer - setting(reply!)) > 0.01 * answer), extreme && !close(reply!) && proved(answers[0]!, said))),
+      ...(right ? [] : [h('button', { type: 'button', class: 'quiet', onclick: showRight }, 'Watch the right one')]),
+      sendButton('Send a friend these numbers', { numbers: seed }, `You get one shot. ${shot!.text.replace(/\*/g, '')}`),
+    );
+    shotBox.settle();
+  }
+
+  function showRight() {
+    if (running || step || !shot) return;
+    replay = true;
+    const kept = [...after.children];
+    values = { ...values, [shot.control.id]: shot.setting(shot.answers[0]!) };
+    scene.set(values);
+    run();
+    after.replaceChildren(...kept);
+  }
+
+  function endShot() {
+    if (running) return;
+    if (step) guide.close();
+    shot = undefined;
+    delete root.dataset.shot;
+    single!.setAttribute('aria-pressed', 'false');
+    brief.textContent = level.brief;
+    headline.textContent = '';
+    after.replaceChildren();
+    values = own;
+    scene.set(values);
+    dock.read(scene.readouts());
+    if (location.search) history.replaceState(null, '', location.pathname);
+    stage.wake();
+  }
+
+  function sendButton(name: string, what: Challenge, text: string) {
+    const button = h('button', { type: 'button', class: 'quiet' }, name);
+    button.addEventListener('click', async () => {
+      const url = challengeLink(location, what);
+      const how = await send(url, text);
+      if (how === 'copied') button.textContent = 'Link copied';
+      if (how === 'failed') button.replaceWith(h('p', { class: 'link' }, url));
+    });
+    return button;
   }
 
   /** Once every goal is met, point at the next level in this course, or back at the rack. */
@@ -176,9 +328,13 @@ function mount(root: HTMLElement, stage: Stage, level: Level, layerOn: (parent: 
 
   function showStep(next: Step) {
     if (walking) toggleWalk();
+    hints?.finish();
     if (running) {
       running = false;
+      hush();
       dock.busy(false);
+      // A one-shot interrupted by the walkthrough can still be taken.
+      if (shot && !replay) shotBox.ask(shot.control);
     }
     const settings = next.values ? { ...values, ...next.values } : values;
     const same = step && level.controls.every(({ id }) => settings[id] === posed[id]);
@@ -226,7 +382,7 @@ function mount(root: HTMLElement, stage: Stage, level: Level, layerOn: (parent: 
   const listeners = new AbortController();
   const { signal } = listeners;
   stage.canvas.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0 || step || (running && !walking)) return;
+    if (event.button !== 0 || step || ((running || shot) && !walking)) return;
     dragging = true;
     stage.canvas.setPointerCapture(event.pointerId);
     if (!walking) drag(event);
@@ -247,7 +403,8 @@ function mount(root: HTMLElement, stage: Stage, level: Level, layerOn: (parent: 
     const onControl = (event.target as Element).closest?.('a, button, input, [role="dialog"]');
     if ((event.key === ' ' || event.key === 'Enter') && !onControl && !event.repeat) {
       event.preventDefault();
-      run();
+      if (shot) shotBox.focus();
+      else run();
     }
     const turns: Record<string, [number, number]> = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, 0.1], ArrowDown: [0, -0.1] };
     const turn = turns[event.key];
@@ -271,12 +428,14 @@ function mount(root: HTMLElement, stage: Stage, level: Level, layerOn: (parent: 
       bottom: !step ? box.bottom - bottom.top : beside ? 24 : sheet.height + 12,
       left: 16,
     });
+    hints?.place();
   }
   const watcher = new ResizeObserver(measure);
   watcher.observe(root);
   watcher.observe(top);
   watcher.observe(root.querySelector('.play-bottom')!);
   watcher.observe(guide.root);
+  hints?.show({ at: dock.root.querySelector('.control')!, say: 'Start here. Slide these to set things up.' });
   measure();
 
   scene.set(values);
@@ -300,6 +459,7 @@ function mount(root: HTMLElement, stage: Stage, level: Level, layerOn: (parent: 
   });
   stage.drawn = pins.place;
   requestAnimationFrame(() => stage.canvas.setAttribute('data-ready', ''));
+  if (question && challenge.numbers) startShot(challenge.numbers);
 
   return () => {
     listeners.abort();
@@ -307,4 +467,17 @@ function mount(root: HTMLElement, stage: Stage, level: Level, layerOn: (parent: 
     stage.canvas.removeAttribute('data-ready');
     stage.canvas.removeAttribute('data-walking');
   };
+}
+
+/** A number from a link, moved to the nearest setting the control has. */
+function within({ min, max, step }: Control, value: number) {
+  return Math.min(max, Math.max(min, Math.round(value / step) * step));
+}
+
+/** What the player said, and how it turned out. */
+function verdict(control: Control, reply: number, right: boolean, others: number[], worked: boolean) {
+  const names = others.slice(0, 2).map((answer) => said(control, answer)).join(' or ');
+  const start = `You said ${said(control, reply)}`;
+  if (right) return names ? `${start}, and that’s right. ${names} works too.` : `${start}, and that’s right.`;
+  return worked ? `${start}. That works, but the limit is ${names}.` : `${start}. The answer is ${names}.`;
 }

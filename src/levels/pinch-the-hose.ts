@@ -101,6 +101,7 @@ export default defineLevel({
         const open = 1 - Math.exp(-1.6 * t);
         return { open: open / (1 - Math.exp(-6.4)), gone: speed * (t - open / 1.6) };
       },
+      sounds: [{ at: 0, play: 'pour', last: 4, loud: 0.5 + speed / 3 }],
       result: {
         headline: empty ? 'So fast that the second tube ran dry' : `The second tube stands ${drop.toFixed(1)} cm lower`,
         met: met({ thirty, slow: thirty && speed <= 0.4 + 1e-6, half: near(drop, 15, 0.8) && narrow >= 1.5 && narrow <= 2 + 1e-6 }),

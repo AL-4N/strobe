@@ -82,6 +82,7 @@ export default defineLevel({
     return {
       time: Math.min(lap, off),
       at: (t) => ({ turn: (speed * t) / R, out: 0.5 * slide * t * t }),
+      sounds: [{ at: 0, play: 'hum', pitch: 60 + 22 * speed, last: Math.min(lap, off) }, ...(round ? [] : [{ at: 0.6 * off, play: 'scrape' as const, last: 0.4 * off }])],
       result: {
         headline: round ? 'All the way round' : slide > 0 ? 'Slid up and over the top' : 'Slid down the bank',
         met: met({ round, fast: round && speed >= 4 - 1e-6, shallow: round && bank <= 10 && need > 0 }),

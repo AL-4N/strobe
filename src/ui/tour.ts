@@ -1,6 +1,6 @@
 import { kinds, type Kind } from '../levels/forces.ts';
 import type { Ask, Step } from '../levels/types.ts';
-import { h } from './dom.ts';
+import { h, withSymbols } from './dom.ts';
 import { toMathML } from './math.ts';
 
 interface Watch {
@@ -128,9 +128,6 @@ function question({ question, choices, right, because }: Ask, reveal: () => void
   );
   return h('div', { class: 'ask' }, h('p', {}, ...withSymbols(question)), h('div', { class: 'choices' }, ...buttons), reply);
 }
-
-/** Text between asterisks is a physics symbol: "the loop is *2R* tall". */
-const withSymbols = (text: string) => text.split('*').map((part, i) => (i % 2 ? h('var', {}, part) : part));
 
 function equation(source: string) {
   const holder = h('div', { class: 'equation' });

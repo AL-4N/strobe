@@ -118,6 +118,7 @@ export default defineLevel({
       time: push + glide.time,
       marks: { slope },
       at: (t) => (t < push ? { s: LOOSE - squeeze * Math.cos(omega * t), v: squeeze * omega * Math.sin(omega * t), x: squeeze * Math.cos(omega * t) } : { ...glide.at(t - push), x: 0 }),
+      sounds: [{ at: 0, play: 'twang', loud: 0.4 + squeeze }],
       result: {
         headline: hit ? 'Stopped right at the ledge' : over ? `Still doing ${Math.sqrt(2 * G * (height - LEDGE)).toFixed(1)} m/s at the ledge` : `Turned back at ${height.toFixed(2)} m, ${(LEDGE - height).toFixed(2)} m short`,
         met: met({ ledge: hit, heavy: hit && mass >= 2 - 1e-6, gentle: hit && squeeze <= 0.2 + 1e-6 }),

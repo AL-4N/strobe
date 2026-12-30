@@ -1,9 +1,10 @@
 import type * as THREE from 'three';
 import { ForceLayer } from '../stage/arrows.ts';
 import type { Stage } from '../stage/stage.ts';
+import { pickCopies, poseOf, type Copy } from '../stage/copies.ts';
 import { Strobe } from '../stage/strobe.ts';
 import type { Force } from './forces.ts';
-import type { Bounds, Control, Level, LevelScene, Look, Readout, Result, Step, Values } from './types.ts';
+import type { Bounds, Control, Cue, Level, LevelScene, Look, Readout, Result, Step, Values } from './types.ts';
 
 /** A whole run worked out in advance, so it can be played, paused, scrubbed and tested. */
 export interface Plan<S> {
@@ -13,6 +14,8 @@ export interface Plan<S> {
   result: Result;
   /** Moments worth naming, in seconds, such as when two things collide. */
   marks?: Record<string, number>;
+  /** What the run sounds like, in any order. */
+  sounds?: Cue[];
 }
 
 type Knobs = Record<string, Omit<Control, 'id'>>;
@@ -28,6 +31,8 @@ export interface Rig<S, V> {
   forces?(state: S, values: V): Force[];
   /** Objects that leave strobe copies behind. */
   trail?: THREE.Mesh[];
+  /** How many runs stay on screen. Leave it at 1 unless different settings take clearly different paths. */
+  runs?: number;
   drag?(point: { x: number; y: number }, values: V): Partial<V>;
   /** Close-ups for "Why it works", by name. */
   views: Record<string, (state: S, values: V, t: number) => Look>;
@@ -35,7 +40,7 @@ export interface Rig<S, V> {
 
 interface Spec<S, K extends Knobs> extends Omit<Level, 'controls' | 'steps' | 'build'> {
   controls: K;
-  /** Seconds of physics between strobe copies. */
+  /** Shortest time between strobe copies, in seconds of physics. Slow or large objects get a multiple of it. */
   every?: number;
   /** Seconds of physics shown per second of watching. Above 1 is sped up. */
   pace?: number;
@@ -55,7 +60,7 @@ export function defineLevel<S, K extends Knobs>(spec: Spec<S, K>): PlannedLevel 
     ...level,
     controls: Object.entries(controls).map(([id, control]) => ({ id, ...control })),
     plan: (values) => plan(values as Of<K>),
-    build: (stage, done) => new Show(stage, done, spec),
+    build: (stage, done, hear) => new Show(stage, done, spec, hear),
   };
 }
 
@@ -65,17 +70,22 @@ class Show<S, K extends Knobs> implements LevelScene {
   private readonly layer: ForceLayer;
   private readonly spec: Spec<S, K>;
   private readonly done: (result: Result) => void;
+  private readonly hear: ((cue: Cue) => void) | undefined;
   private values!: Of<K>;
   private plan!: Plan<S>;
   private t = 0;
+  private copies: Copy[] = [];
   private shots = 0;
+  /** How far into the run the sounds have been played. */
+  private heard = -1;
   private playing = false;
 
-  constructor(stage: Stage, done: (result: Result) => void, spec: Spec<S, K>) {
+  constructor(stage: Stage, done: (result: Result) => void, spec: Spec<S, K>, hear?: (cue: Cue) => void) {
+    this.hear = hear;
     this.spec = spec;
     this.done = done;
     this.rig = spec.rig(stage);
-    this.strobes = (this.rig.trail ?? []).map((mesh) => new Strobe(stage.props, mesh, stage.paper, 2));
+    this.strobes = (this.rig.trail ?? []).map((mesh) => new Strobe(stage.props, mesh, stage.paper, this.rig.runs ?? 1));
     this.layer = new ForceLayer(stage.props);
     this.layer.visible = false;
     this.set(Object.fromEntries(Object.entries(spec.controls).map(([id, { start }]) => [id, start])));
@@ -92,25 +102,30 @@ class Show<S, K extends Knobs> implements LevelScene {
 
   run() {
     this.t = this.shots = 0;
+    this.heard = -1;
     this.playing = true;
+    if (!this.strobes.length) return;
+    const { time } = this.plan;
+    // An egg that cracks is hidden by the end, but its shell still needs the space.
+    const end = this.poses(time).map(({ pose }) => pose);
+    this.copies = pickCopies((t) => this.poses(t).map(({ pose, shown }) => (shown ? pose : undefined)), end, time, this.spec.every ?? 0.1);
     for (const strobe of this.strobes) strobe.begin();
   }
 
   update(dt: number) {
     if (!this.playing) return false;
-    const { pace = 1, every = 0.1 } = this.spec;
     const end = this.plan.time;
     // A tab that was in the background can report a huge dt. Don't skip the run.
+    const pace = this.spec.pace ?? 1;
     this.t = Math.min(end, this.t + Math.min(dt, 0.1) * pace);
-    if (this.strobes.length) {
-      for (; this.shots * every <= this.t + 1e-9; this.shots++) {
-        this.draw(this.shots * every);
-        this.rig.trail!.forEach((mesh, i) => {
-          if (!mesh.visible) return;
-          mesh.updateWorldMatrix(true, false);
-          this.strobes[i]!.expose(mesh, mesh.matrixWorld);
-        });
-      }
+    for (const cue of this.plan.sounds ?? []) {
+      // A run can be shown slower or faster than life. Sounds that carry on have to keep up with it.
+      if (cue.at > this.heard && cue.at <= this.t) this.hear?.(cue.last ? { ...cue, last: cue.last / pace } : cue);
+    }
+    this.heard = this.t;
+    for (; this.shots < this.copies.length && this.copies[this.shots]!.t <= this.t + 1e-9; this.shots++) {
+      const { object, pose } = this.copies[this.shots]!;
+      this.strobes[object]!.add(pose);
     }
     this.draw(this.t);
     if (this.t >= end) {
@@ -154,6 +169,15 @@ class Show<S, K extends Knobs> implements LevelScene {
     const mark = this.plan.marks?.[name];
     if (mark === undefined) throw new Error(`No moment called ${name}`);
     return Math.min(1, mark / this.plan.time);
+  }
+
+  /** Where each trailing object is at a moment, and whether it can be seen. */
+  private poses(t: number) {
+    this.draw(t);
+    return this.rig.trail!.map((mesh) => {
+      mesh.updateWorldMatrix(true, false);
+      return { pose: poseOf(mesh, mesh.matrixWorld), shown: mesh.visible };
+    });
   }
 
   private draw(t: number) {

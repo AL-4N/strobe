@@ -95,6 +95,7 @@ export default defineLevel({
         const s = Math.max(0, t - SWING) * 0.5;
         return { hammer: Math.min(1, t / SWING), x: slide * s, turn: spin * s, gone: t > SWING };
       },
+      sounds: [{ at: SWING, play: 'clack', loud: 0.4 + blow / 5 }],
       result: {
         headline: still ? 'The bottom end stayed put' : hit === 0 ? 'A clean slide, no spin' : far > 0 ? `The bottom started forward at ${far.toFixed(1)} m/s` : `The bottom kicked back at ${(-far).toFixed(1)} m/s`,
         met: met({ slide: hit === 0, still, kick: far < -slide }),

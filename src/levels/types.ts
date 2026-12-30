@@ -39,6 +39,21 @@ export interface Result {
   met: string[];
 }
 
+export type Sound = 'pop' | 'clack' | 'thud' | 'crack' | 'tick' | 'click' | 'splash' | 'pour' | 'scrape' | 'twang' | 'hum' | 'tone' | 'ping' | 'whoosh';
+
+/** A sound at a moment in the run. */
+export interface Cue {
+  /** Seconds into the run. */
+  at: number;
+  play: Sound;
+  /** 0 to 1. Left out, it's 1. */
+  loud?: number;
+  /** For `tone`, `hum` and `ping`, in hertz. */
+  pitch?: number;
+  /** For sounds that carry on, how many seconds of the run they last. */
+  last?: number;
+}
+
 export interface Bounds {
   left: number;
   right: number;
@@ -116,5 +131,6 @@ export interface Level {
   goals: Goal[];
   /** "Why it works", one close-up at a time. */
   steps: { default: Step[] } & Partial<Record<CourseId, Step[]>>;
-  build(stage: Stage, done: (result: Result) => void): LevelScene;
+  /** `hear` is called as each sound in the run comes up. */
+  build(stage: Stage, done: (result: Result) => void, hear?: (cue: Cue) => void): LevelScene;
 }

@@ -10,7 +10,7 @@ const SHOW = { blue: 1.5, red: 3, start: 12 };
 export default defineLevel({
   id: 'meet-in-the-middle',
   title: 'Meet in the middle',
-  brief: 'Both carts leave at the same moment and keep a steady speed. Make their noses touch at the flag. There’s a copy every half second.',
+  brief: 'Both carts leave at the same moment and keep a steady speed. Make their noses touch at the flag. The wider the gap between copies, the faster the cart.',
   verb: 'Go',
   overlayLabel: 'Velocity arrows',
   controls: {
@@ -76,6 +76,7 @@ export default defineLevel({
     return {
       time,
       at: (t) => ({ blue: blue * t, red: start - red * t }),
+      sounds: [{ at: time, play: 'clack', loud: 0.8 }],
       result: {
         headline: flagged ? 'Met at the flag' : `Met ${Math.abs(off).toFixed(2)} m ${off < 0 ? 'before' : 'past'} the flag`,
         met: met({ flag: flagged, quick: flagged && time < 2, double: flagged && near(red, 2 * blue, 0.01) }),

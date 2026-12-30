@@ -86,6 +86,7 @@ export default defineLevel({
     return {
       time: dry ? 0.8 : fall + 1.4,
       at: (t) => ({ t, drop: dry ? 0 : Math.min(1, t / fall), dry }),
+      sounds: dry ? [{ at: 0, play: 'click' }] : [{ at: 0, play: 'pour', last: fall + 1.4 }, { at: fall, play: 'splash', loud: hit ? 0.5 : 0.8 }],
       result: {
         headline: dry ? 'The hole is above the water' : hit ? `In the dish, ${lands.toFixed(2)} m out` : `Landed ${Math.abs(lands - dish).toFixed(2)} m too ${lands > dish ? 'far' : 'short'}`,
         met: met({ hit, high: hit && hole >= 0.75 * water - 1e-6, far: hit && near(dish, water, 0.03) }),

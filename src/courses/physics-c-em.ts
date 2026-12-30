@@ -15,7 +15,7 @@ export const physicsCEM: Course = {
       weight: [15, 25],
       paper: 'cobalt',
       toy: 'charges',
-      levels: [levels.wrapTheCharge],
+      levels: [levels.wrapTheCharge, levels.insideTheBall],
     },
     {
       number: 9,
@@ -60,7 +60,7 @@ export const physicsCEM: Course = {
       weight: [10, 20],
       paper: 'sea',
       toy: 'coil',
-      levels: [levels.slowFall],
+      levels: [levels.slowFall, levels.coastToAStop, levels.slowToStart],
     },
   ],
 };

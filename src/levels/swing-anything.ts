@@ -91,6 +91,7 @@ export default defineLevel({
     return {
       time: 4 * theirs,
       at: (t) => ({ left: SWING * Math.cos((2 * Math.PI * t) / theirs), right: SWING * Math.cos((2 * Math.PI * t) / shown) }),
+      sounds: [theirs, shown].flatMap((beat, i) => Array.from({ length: 1 + Math.floor((4 * theirs) / beat) }, (_, n) => ({ at: Math.min(4 * theirs, n * beat), play: 'ping' as const, pitch: i ? 880 : 587, loud: 0.5 }))),
       result: {
         headline: match ? `The ${NAMES[shape]!.toLowerCase()} keeps perfect time` : `The ${NAMES[shape]!.toLowerCase()} takes ${mine.toFixed(2)} s, against ${theirs.toFixed(2)} s`,
         met: met({ rod: match && shape === 0, hoop: match && shape === 1, disk: match && shape === 2 }),

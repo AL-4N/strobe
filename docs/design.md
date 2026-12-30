@@ -6,6 +6,9 @@
 - **No quizzes.** Nobody answers a question to unlock something fun. The walkthrough asks for a guess now and then, because guessing first makes the answer stick. Skipping it or getting it wrong costs nothing.
 - **No points, lives, streaks or timers.** A miss tells you how far off you were, and that is enough to try again.
 - **Three goals, in this order:** make it work, make it work well, use what you noticed. The third should be hard to brute-force and easy once the idea clicks.
+- **One shot is for people who want a problem.** It's the same level with the numbers filled in and the slider taken away. You choose to go there, it unlocks nothing, and a wrong answer still gets a run, because seeing it miss is the feedback.
+- **Challenges are between friends.** A link carries the target. There are no accounts, no leaderboard and nothing to keep up.
+- **The first minute is taught in the level itself.** Three short hints point at the sliders, the button and the goals, once, on the first visit only.
 - **The explanation waits to be asked for.** "Why it works" is always there and never pops up.
 - **The explanation is played, not read.** The camera moves in, the run stops at the moment that matters, and the forces appear on the object itself. Each step says one thing in two or three sentences.
 - **Use the course's words** where they appear on the exam: normal force, kinetic energy, range.
@@ -15,10 +18,14 @@
 A photographer's studio. Each unit is shot on its own roll of colored paper, with models in timber, enamel and brass.
 
 - The paper is the color. Interface elements are ink or white, laid straight on it.
-- The strobe trail is the signature. Earlier attempts fade toward the paper so runs can be compared.
+- The strobe trail is the signature. Copies are always equal time steps apart and never overlap. Slow or large objects get a longer step instead. Where runs take different paths, earlier ones stay and fade toward the paper so they can be compared.
 - **Never flash the screen.** Real strobe lights can trigger seizures. Exposures only ever add a still object.
 - Type is Gabarito. Symbols and equations are STIX Two, the typeface physics journals use.
 - On the map, a longer paper means a bigger share of the exam. Every sheet has the same extra length at the top for its cards.
+
+## The sound
+
+Small and wooden, like the props. Each sound is something in the scene happening, timed by the run itself, and pitch means something where it can: a stronger field pings higher, and "Quiet spot" plays the real note and fades when the waves cancel. Nothing plays before the first click, there's no music, and nothing depends on hearing it.
 
 ## 3D that still measures
 

@@ -112,6 +112,7 @@ export default defineLevel({
       time: flight.time,
       marks: { near, early: near * 0.4 },
       at: flight.at,
+      sounds: [{ at: 0, play: 'pop', loud: 0.7 }, ...(through || end === 'lost' ? [] : [{ at: flight.time, play: 'clack' as const }])],
       result: {
         headline: through ? 'Straight through the gap' : end === 'hit' ? 'It ran into the charge' : end === 'lost' ? 'Bent right off the table' : `Hit the wall ${(Math.abs(off) * 100).toFixed(0)} cm too ${off > 0 ? 'high' : 'low'}`,
         met: met({ pull: through && charge < 0, push: through && charge > 0, small: through && Math.abs(charge) <= 1.5 + 1e-6 }),
@@ -153,6 +154,7 @@ export default defineLevel({
       });
     return {
       trail: [bead],
+      runs: 2,
       bounds: { left: -1.1, right: 7.9, bottom: -0.7, top: 4.5 },
       draw({ x, y }, { charge, height }) {
         bead.position.set(x, y, 0);

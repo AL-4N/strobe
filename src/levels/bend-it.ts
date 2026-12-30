@@ -99,6 +99,7 @@ export default defineLevel({
     return {
       time: gone / pace,
       at: (t) => ({ ...place(Math.min(gone, pace * t)), part: Math.min(1, (pace * t) / gone), gone: Math.min(gone, pace * t), r: side * r }),
+      sounds: [{ at: 0, play: 'pop', loud: 0.6 }, ...(landed ? [{ at: gone / pace, play: 'tick' as const }] : [])],
       result: {
         headline: hit ? 'On target' : side < 0 ? 'Bent the wrong way' : !landed ? 'It left the field before it could come round' : `Landed at ${spot.toFixed(1)} cm, ${Math.abs(spot - TARGET).toFixed(1)} cm too ${spot > TARGET ? 'far' : 'short'}`,
         met: met({ proton: hit && kind === 0, alpha: hit && kind === 1, fast: hit && speed >= 10 - 1e-6 }),

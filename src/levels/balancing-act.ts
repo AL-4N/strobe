@@ -25,7 +25,7 @@ export default defineLevel({
   goals: [
     { id: 'level', text: 'Keep the beam level' },
     { id: 'light', text: 'Balance it with 2 kg or less' },
-    { id: 'close', text: 'Balance it from half a metre or closer' },
+    { id: 'close', text: 'Balance it from half a meter or closer' },
   ],
   steps: {
     default: [
@@ -78,6 +78,7 @@ export default defineLevel({
     return {
       time: 2.6,
       at: (t) => ({ tilt: settle * (1 - Math.exp(-1.7 * t) * Math.cos(4.6 * t)) }),
+      sounds: [{ at: 0, play: 'click' }, ...(level ? [] : [{ at: 0.65, play: 'thud' as const, loud: 0.5 }])],
       result: {
         headline: level ? 'Level' : `Tipped to ${lean > 0 ? 'red' : 'blue'} by ${(Math.abs(lean) * G).toFixed(1)} N·m`,
         met: met({ level, light: level && mass <= 2, close: level && distance <= 0.5 + 1e-6 }),

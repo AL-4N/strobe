@@ -11,7 +11,7 @@ import type { Stage } from '../stage/stage.ts';
 import { Strobe } from '../stage/strobe.ts';
 import { arrow } from './forces.ts';
 import { around, record } from './kit.ts';
-import type { Level, LevelScene, Look, Result, Step, Values } from './types.ts';
+import type { Level, LevelScene, Look, Result, Step, Values, Cue } from './types.ts';
 
 // Heights are measured from the sled's lowest point on the track. The loop's
 // radius is the radius of the circle the sled's center follows.
@@ -22,7 +22,7 @@ const EASE = 1.2;
 const RUN_UP = 1.5;
 const FLOOR_GAP = 0.5;
 const BENCH_THICKNESS = 0.3;
-const EXPOSURE = 0.1;
+const EXPOSURE = 0.2;
 /** The track crosses itself, so it shifts sideways by this much either way. */
 const SIDE_STEP = 0.23;
 /** Arrow length in metres when the normal force equals the sled's weight. */
@@ -136,7 +136,7 @@ const level: Level = {
     { id: 'heavy', text: 'Do that again with a sled at least three times heavier' },
   ],
   steps: { default: [ON_RAMP, BOTTOM, AROUND, AT_TOP, HEIGHT], 'physics-c-mechanics': [ON_RAMP, BOTTOM, SMALLEST, LETS_GO] },
-  build: (stage, done) => new Scene(stage, done),
+  build: (stage, done, hear) => new Scene(stage, done, hear),
 };
 export default level;
 
@@ -161,9 +161,11 @@ class Scene implements LevelScene {
   private settling = 0;
 
   private readonly done: (result: Result) => void;
+  private readonly hear: (cue: Cue) => void;
 
-  constructor(stage: Stage, done: (result: Result) => void) {
+  constructor(stage: Stage, done: (result: Result) => void, hear: (cue: Cue) => void = () => {}) {
     this.done = done;
+    this.hear = hear;
     this.world.position.y = FLOOR_GAP;
     stage.props.add(this.world);
     const ink = paint(INK);
@@ -217,7 +219,7 @@ class Scene implements LevelScene {
 
     this.sled = sledWithRider();
     this.world.add(this.sled);
-    this.strobe = new Strobe(this.world, this.sled, stage.paper, 2);
+    this.strobe = new Strobe(this.world, this.sled, stage.paper, 1);
     this.pushes = new Arrows(this.world, INK, 121, 0.03);
     this.overlay(false);
     this.rest();
@@ -234,6 +236,7 @@ class Scene implements LevelScene {
     this.strobe.begin();
     this.strobe.expose(this.sled);
     this.phase = 'sliding';
+    this.hear({ at: 0, play: 'scrape', loud: 0.5, last: 2.4 });
     this.time = this.shots = this.settling = 0;
     this.clock.reset();
   }
@@ -383,6 +386,7 @@ class Scene implements LevelScene {
       body.x = nx * R;
       body.y = R + ny * R;
       const back = into > 0.3 ? -0.25 * into : 0;
+      if (into > 0.5) this.hear({ at: this.time, play: 'clack', loud: Math.min(1, into / 4) });
       body.vx = back * nx - along * ny;
       body.vy = back * ny + along * nx;
       // Lie flat against the track, whichever way up is nearer.

@@ -81,6 +81,7 @@ export const physics1: Course = {
       levels: [
         levels.hoopAgainstDisk,
         levels.armsIn,
+        levels.intoOrbit,
       ],
     },
     {

@@ -89,6 +89,7 @@ export default defineLevel({
       time,
       marks: { lit: Math.min(tau, time) },
       at: (t) => ({ t, full: 1 - Math.exp(-t / tau), lit: t >= tau - 1e-9, tau, moved: tau * (1 - Math.exp(-t / tau)) }),
+      sounds: [{ at: 0, play: 'click' }, ...(lights ? [{ at: Math.min(tau, time), play: 'ping' as const }] : [])],
       result: {
         headline: lights ? `The lamp came on after ${tau.toFixed(2)} s` : `Still dark after ${LONGEST} seconds`,
         met: met({ two: near(tau, 2, 0.02), big: near(tau, 2, 0.02) && capacitance === 100, four: near(tau, 4, 0.04) }),

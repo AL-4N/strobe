@@ -1,4 +1,7 @@
 import * as THREE from 'three';
+import { overlaps, poseOf, type Pose } from './copies.ts';
+
+const GONE = new THREE.Matrix4().makeScale(0, 0, 0);
 
 /**
  * The look of the whole project: a strobe photograph. Every fixed slice of time
@@ -8,7 +11,7 @@ import * as THREE from 'three';
  * exposures only ever add a still object. Keep it that way.
  */
 export class Strobe {
-  private readonly shots: { mesh: THREE.InstancedMesh; fade: { value: number } }[];
+  private readonly shots: { mesh: THREE.InstancedMesh; fade: { value: number }; poses: Pose[] }[];
 
   /** Keeps the latest run at full color, and `keep - 1` earlier runs faded toward the paper. */
   constructor(parent: THREE.Object3D, object: THREE.Mesh, paper: THREE.Color, keep = 3, capacity = 120) {
@@ -25,10 +28,12 @@ export class Strobe {
       };
       const mesh = new THREE.InstancedMesh(object.geometry.clone(), material, capacity);
       mesh.count = 0;
+      mesh.name = 'copies';
+      mesh.userData.of = object.uuid;
       mesh.castShadow = mesh.receiveShadow = true;
       mesh.frustumCulled = false;
       parent.add(mesh);
-      return { mesh, fade };
+      return { mesh, fade, poses: [] };
     });
   }
 
@@ -36,6 +41,7 @@ export class Strobe {
   begin() {
     this.shots.unshift(this.shots.pop()!);
     this.shots[0]!.mesh.count = 0;
+    this.shots[0]!.poses = [];
     this.shots.forEach((shot, age) => (shot.fade.value = age === 0 ? 0 : 0.42 + 0.2 * age));
   }
 
@@ -44,12 +50,26 @@ export class Strobe {
     for (const { mesh } of this.shots) mesh.visible = on;
   }
 
-  /** Pass `matrix` when the object sits in a group that the trail does not. */
-  expose(object: THREE.Object3D, matrix?: THREE.Matrix4) {
-    const { mesh } = this.shots[0]!;
-    if (mesh.count >= mesh.instanceMatrix.count) return;
+  /** Leaves a copy of an object that shares a parent with the trail, unless one is already there. */
+  expose(object: THREE.Mesh) {
     object.updateMatrix();
-    mesh.setMatrixAt(mesh.count++, matrix ?? object.matrix);
-    mesh.instanceMatrix.needsUpdate = true;
+    const pose = poseOf(object, object.matrix);
+    if (!this.shots[0]!.poses.some((other) => overlaps(other, pose))) this.add(pose);
+  }
+
+  add(pose: Pose) {
+    const [now, ...earlier] = this.shots as [(typeof this.shots)[0], ...typeof this.shots];
+    if (now.mesh.count >= now.mesh.instanceMatrix.count) return;
+    now.mesh.setMatrixAt(now.mesh.count++, pose.matrix);
+    now.mesh.instanceMatrix.needsUpdate = true;
+    now.poses.push(pose);
+    // Two runs over the same spot would blend into one striped shape, so the new copy replaces the old.
+    for (const { mesh, poses } of earlier) {
+      poses.forEach((other, i) => {
+        if (!overlaps(other, pose)) return;
+        mesh.setMatrixAt(i, GONE);
+        mesh.instanceMatrix.needsUpdate = true;
+      });
+    }
   }
 }
