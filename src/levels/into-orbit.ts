@@ -32,7 +32,7 @@ const first: Step = {
   scrub: 'Move the satellite',
   ask: {
     question: 'The satellite has no engine. What keeps it moving?',
-    choices: ['Nothing has to. It just keeps its speed', 'Gravity pushes it along', 'The rocket’s push is still in it'],
+    choices: ['Nothing has to. There’s nothing to stop it', 'Gravity pushes it along', 'The rocket’s push is still in it'],
     right: 0,
     because: 'There’s no air up there to slow it down. Gravity only bends the path and trades speed for height and back.',
   },
@@ -53,7 +53,7 @@ export default defineLevel({
   title: 'Into orbit',
   brief: 'A rocket lets go of a satellite above the Earth, moving straight sideways. Pick the height and speed, and see where it goes.',
   verb: 'Launch',
-  overlayLabel: 'Force and velocity',
+  overlayLabel: 'Force arrows',
   every: 0.05,
   pace: 0.42,
   controls: {

@@ -6,9 +6,11 @@
 2. **List it** in `src/levels/catalogue.ts`. Its `id`, `title` and goal count must match the level.
 3. **Hang it on the map.** Add `levels.yourLevel` to a unit in `src/courses/`. The same level can go in several courses. To save a spot for an idea, use `planned('Title', 'What the player does')`.
 4. **Check the physics** in `src/levels/physics.test.ts` against a number you worked out by hand.
-5. Run `npm run check`, then play it with a mouse, a keyboard and a phone-sized window.
+5. **Turn it into a problem.** Add an entry to `src/levels/one-shots.ts` if one of its controls can be worked out on paper. See below.
+6. **Give friends something to beat.** Add a line to `src/levels/dares.ts` if a goal can be met with more or less of something: "Float the rod on 4 A or less". Skip it if the goal has only one answer.
+7. Run `npm run check`, then play it with a mouse, a keyboard and a phone-sized window. Play it several times in a row with different settings, too.
 
-`every-level.test.ts` checks some things for you: that a level starts unsolved, that the sliders can reach every goal, that each run ends with a headline, and that every step of the walkthrough has a working close-up.
+`every-level.test.ts` checks some things for you: that a level starts unsolved, that the sliders can reach every goal, that each run ends with a headline and makes a sound, and that every step of the walkthrough has a working close-up.
 
 ## A level has two halves
 
@@ -20,6 +22,7 @@
 | `at(t)` | The state at any moment. It must not depend on earlier calls. |
 | `result` | The headline and the goals met. The headline says what happened with a number in it: "0.42 m short". |
 | `marks` | Optional names for moments, in seconds, such as `{ hit: 1.2 }`. |
+| `sounds` | What the run sounds like: `{ at: 1.2, play: 'thud', loud: 0.8 }`. Sounds that carry on, like `hum`, take a `last` in seconds, and pitched ones take a `pitch` in hertz. `src/sound.ts` has the full list. |
 
 **The rig** is the 3D side. `rig(stage)` adds props to `stage.props` and returns:
 
@@ -48,6 +51,22 @@ The first two levels, `two-ways-there` and `all-the-way-around`, came before thi
 - `ask`: a question to guess at first. It never blocks the next step.
 
 Start with the object on its own and the forces on it. Four or five steps is plenty, with one idea in each.
+
+In `math`, a derivative is `{dv}/{dt}`, and words go in quotes with two spaces on each side: `a - 2bt = 0  "so"  t = a/{2b}`.
+
+## One shot
+
+An entry in `one-shots.ts` hides one control and asks for its value:
+
+- `find`: the control to work out.
+- `given(pick)`: the numbers for this question. `pick(1, 6, 0.5)` gives a random one from 1 to 6 in steps of 0.5. Names that aren't controls are only used in the question.
+- `ask(values)`: the question. Give every number the player needs, including constants.
+- `answers(values)`: every right answer, from the formula a student would use. Don't call the level's own code, because the test compares the two.
+- `shows(values)`: words from the headline that prove it worked.
+- `safe`: only for "the most" or "the least". It says which side of the exact answer still works.
+- `fair`: optional. Turns down numbers that make a bad question.
+
+`one-shots.test.ts` answers twelve questions per level, plays each answer through the real level, and checks that wrong answers fail.
 
 ## Ground rules for 3D
 
