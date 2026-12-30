@@ -142,7 +142,12 @@ describe.each(Object.values(levels).map((entry) => [entry.id, entry] as const))(
           expect(look.focus.top).toBeGreaterThan(look.focus.bottom);
           arrows += look.forces.length;
         }
-        if (step.math) expect(toMathML(step.math)).not.toContain('undefined');
+        if (step.math) {
+          expect(toMathML(step.math)).not.toContain('undefined');
+          // Roots are written sqrt{...}, a derivative as {dv}/{dt}, and whole words need room around them.
+          const plain = step.math.replace(/_"[^"]*"/g, '');
+          expect(plain).not.toMatch(/√|d\p{L}\/d\p{L}|[^ ] ?"[^"]{2,}"|"[^"]{2,}" ?[^ ]/u);
+        }
         expect((step.text.match(/\*/g) ?? []).length % 2, `paired asterisks in "${step.title}"`).toBe(0);
         if (step.ask) expect(step.ask.choices[step.ask.right]).toBeDefined();
       }

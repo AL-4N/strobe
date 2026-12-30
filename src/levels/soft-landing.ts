@@ -29,7 +29,7 @@ export default defineLevel({
   },
   goals: [
     { id: 'whole', text: 'Catch the egg in one piece' },
-    { id: 'high', text: 'Catch it from 3 metres' },
+    { id: 'high', text: 'Catch it from 3 meters' },
     { id: 'gentle', text: 'From 2 m or more, never push harder than 5 times its weight' },
   ],
   steps: {

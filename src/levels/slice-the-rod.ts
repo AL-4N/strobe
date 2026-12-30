@@ -71,7 +71,7 @@ export default defineLevel({
       },
       {
         title: 'Middle or end',
-        text: 'Put the axis at the middle and nothing is farther than half a metre away. The same rod is then four times easier to spin than around its end.',
+        text: 'Put the axis at the middle and nothing is farther than half a meter away. The same rod is then four times easier to spin than around its end.',
         math: '1/12 ML^2  "against"  1/3 ML^2',
         view: 'whole',
         values: { slices: 20, axis: 0.5 },

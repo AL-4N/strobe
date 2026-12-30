@@ -32,7 +32,7 @@ export const physics2: Course = {
       weight: [15, 18],
       paper: 'mustard',
       toy: 'bulb',
-      levels: [levels.threeEqualLamps],
+      levels: [levels.threeEqualLamps, levels.dontTripIt],
     },
     {
       number: 12,
@@ -41,7 +41,7 @@ export const physics2: Course = {
       weight: [12, 15],
       paper: 'lilac',
       toy: 'magnet',
-      levels: [levels.bendIt],
+      levels: [levels.bendIt, levels.floatTheWire, levels.pullForLight],
     },
     {
       number: 13,
@@ -50,7 +50,7 @@ export const physics2: Course = {
       weight: [12, 15],
       paper: 'aqua',
       toy: 'lens',
-      levels: [levels.bringItIntoFocus],
+      levels: [levels.bringItIntoFocus, levels.bendTheBeam],
     },
     {
       number: 14,
@@ -59,7 +59,7 @@ export const physics2: Course = {
       weight: [12, 15],
       paper: 'sea',
       toy: 'wave',
-      levels: [levels.quietSpot],
+      levels: [levels.quietSpot, levels.stripesOfLight],
     },
     {
       number: 15,

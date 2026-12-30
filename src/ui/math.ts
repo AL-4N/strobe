@@ -3,6 +3,7 @@
  *
  * `a/b` makes a fraction, `{...}` groups, `_` and `^` make sub- and superscripts,
  * `sqrt{...}` a root, and "quotes" plain words. Letters are symbols, one each.
+ * Two spaces in a row leave a gap, which plain words need on both sides.
  */
 export function toMathML(source: string): string {
   let i = 0;
@@ -10,7 +11,10 @@ export function toMathML(source: string): string {
   function row(end?: string): string {
     let out = '';
     while (i < source.length && source[i] !== end) {
-      if (source[i] === ' ') i++;
+      if (source.startsWith('  ', i)) {
+        out += '<mspace width="0.45em"></mspace>';
+        i += 2;
+      } else if (source[i] === ' ') i++;
       else out += term();
     }
     if (end) i++;
@@ -62,7 +66,7 @@ export function toMathML(source: string): string {
     const name = /^(?:sin|cos|tan|ln)(?![a-z])/.exec(rest);
     if (name) {
       take(name[0].length);
-      return `<mrow><mi>${name[0]}</mi><mo>&#8289;</mo></mrow>`;
+      return `<mrow><mspace width="0.12em"></mspace><mi>${name[0]}</mi><mo>&#8289;</mo><mspace width="0.12em"></mspace></mrow>`;
     }
     const letter = /^\p{L}/u.exec(rest);
     if (letter) {

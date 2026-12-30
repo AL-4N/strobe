@@ -279,6 +279,92 @@ export const oneShots: Record<string, OneShot> = {
     answers: ({ current, angle }) => [((4e-7 * PI * -current! * rad(angle!)) / (4 * PI) / 20e-6) * 100],
     shows: () => 'Cancelled',
   },
+  'dont-trip-it': {
+    find: 'heater',
+    given: (pick) => ({ lamps: pick(1, 8, 1) }),
+    ask: ({ lamps }) => `${lamps === 1 ? 'One lamp is' : `${n(lamps!)} lamps are`} on, and each one takes 0.5 A from the 120 V supply. The breaker trips above 15 A. What is the lowest heater resistance that won’t trip it?`,
+    answers: ({ lamps }) => [120 / (15 - 0.5 * lamps!)],
+    shows: () => 'only just',
+    safe: 'above',
+  },
+  'float-the-wire': {
+    find: 'current',
+    given: (pick) => ({ field: pick(0.1, 0.5, 0.05), mass: pick(10, 60, 5) }),
+    ask: ({ field, mass }) => `The rod is 20 cm long and ${n(mass!)} g, in a field of ${n(field!)} T. What current makes it float? ${EARTH}`,
+    answers: ({ field, mass }) => [((mass! / 1000) * G) / (field! * 0.2)],
+    shows: () => 'It floats',
+  },
+  'pull-for-light': {
+    find: 'speed',
+    given: (pick) => ({ field: pick(0.3, 1, 0.05), lamp: pick(2, 10, 0.5), power: pick(1.5, 5, 0.5) }),
+    ask: ({ field, lamp, power }) => `The rails are 0.5 m apart, the field is ${n(field!)} T and the lamp is ${n(lamp!)} Ω. How fast must you pull the rod to give the lamp ${n(power!)} W?`,
+    answers: ({ field, lamp, power }) => [sqrt(power! * lamp!) / (field! * 0.5)],
+    shows: ({ power }) => `glowed at ${power!.toFixed(1)} W`,
+  },
+  'bend-the-beam': {
+    find: 'angle',
+    given: (pick) => ({ index: pick(1.1, 1.8, 0.05) }),
+    ask: ({ index }) => `The liquid’s index is ${n(index!)}. The red target is in the air, 50° from the normal. What angle should the laser make with the normal to hit it?`,
+    answers: ({ index }) => [deg(Math.asin(Math.sin(rad(50)) / index!))],
+    shows: () => 'On the red target',
+  },
+  'stripes-of-light': {
+    find: 'gap',
+    given: (pick) => ({ wavelength: pick(400, 700, 10), distance: pick(1, 3, 0.1), apart: pick(4, 15, 1) }),
+    ask: ({ wavelength, distance, apart }) => `The light is ${n(wavelength!)} nm and the screen is ${n(distance!)} m away. How far apart should the slits be to put the bright stripes ${n(apart!)} mm apart?`,
+    answers: ({ wavelength, distance, apart }) => [((wavelength! * 1e-9 * distance!) / (apart! * 1e-3)) * 1000],
+    shows: ({ apart }) => `${apart!.toFixed(1)} mm apart`,
+  },
+  'inside-the-ball': {
+    find: 'r',
+    given: (pick) => ({ kind: 0, charge: pick(2, 10, 0.5), field: pick(1, 8, 0.5) }),
+    ask: ({ charge, field }) => `The plastic ball’s radius is 10 cm and it holds ${n(charge!)} nC, spread evenly all the way through. How far from its center is the field ${n(field!)} kN/C? There’s more than one answer, and any of them will do. k is 8.99 × 10⁹ N·m²/C².`,
+    answers: ({ charge, field }) => {
+      const [kq, strong] = [8.99e9 * charge! * 1e-9, field! * 1000];
+      const [inside, outside] = [(strong * 0.1 ** 3) / kq, sqrt(kq / strong)];
+      return inside < 0.1 ? [inside * 100, outside * 100] : [];
+    },
+    shows: ({ field }) => `is ${field!.toFixed(2)} kN/C`,
+    // Within a hair of the surface the two answers run into each other.
+    fair: ({ charge, field }) => field! < 0.85 * 0.899 * charge!,
+  },
+  'slow-to-start': {
+    find: 'coil',
+    given: (pick) => ({ resistance: pick(3, 11.5, 0.5), time: pick(0.1, 1, 0.1) }),
+    ask: ({ resistance, time }) => `The battery is 12 V, the resistor is ${n(resistance!)} Ω and the lamp needs 1 A. What inductance makes it come on after ${n(time!)} s?`,
+    answers: ({ resistance, time }) => [(-time! * resistance!) / Math.log(1 - resistance! / 12)],
+    shows: ({ time }) => `after ${time!.toFixed(2)} s`,
+  },
+  'coast-to-a-stop': {
+    find: 'field',
+    given: (pick) => ({ speed: pick(3, 10, 0.5), mass: pick(0.1, 1, 0.1) }),
+    ask: ({ speed, mass }) => `The rod is ${n(mass!)} kg and starts at ${n(speed!)} m/s. The rails are 0.5 m apart and joined by 0.5 Ω. What field stops it at the flag, 3 m away?`,
+    answers: ({ speed, mass }) => [sqrt((mass! * 0.5 * speed!) / (0.5 ** 2 * 3))],
+    shows: () => 'Stopped right at the flag',
+  },
+  'smooth-ride': {
+    find: 'fade',
+    given: (pick) => ({ pickup: pick(1.5, 6, 0.1) }),
+    ask: ({ pickup }) => `The tram’s speed is v = at − bt², with a = ${n(pickup!)} m/s². What b makes it stop at the station, 6 m away?`,
+    answers: ({ pickup }) => [sqrt(pickup! ** 3 / 36)],
+    shows: () => 'Stopped at the station',
+  },
+  'not-in-the-middle': {
+    find: 'pivot',
+    given: (pick) => ({ left: pick(0, 5, 0.5), right: pick(0.5, 5, 0.5) }),
+    ask: ({ left, right }) => `The rod is 1 m long. Its density goes evenly from ${n(left!)} kg/m at the left end to ${n(right!)} kg/m at the right. How far from the left end does it balance?`,
+    answers: ({ left, right }) => [(left! + 2 * right!) / (3 * (left! + right!))],
+    shows: () => 'Balanced',
+    // With both ends the same there is nothing to work out.
+    fair: ({ left, right }) => left !== right,
+  },
+  'into-orbit': {
+    find: 'speed',
+    given: (pick) => ({ height: pick(1000, 6000, 500) }),
+    ask: ({ height }) => `The satellite is ${height!.toLocaleString('en-US')} km above the ground. How fast must it go to fly in a circle? The Earth’s radius is 6,371 km, and GM is 3.99 × 10¹⁴ m³/s².`,
+    answers: ({ height }) => [sqrt(3.99e14 / ((6371 + height!) * 1000)) / 1000],
+    shows: () => 'A circle',
+  },
 };
 
 /** The same seed always gives the same numbers, so a link can share a question. */

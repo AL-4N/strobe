@@ -1,6 +1,6 @@
 /** Everything an arrow can stand for, with the words shown when a player taps its label. */
 export const kinds = {
-  gravity: { label: 'mg', color: 'ink', say: 'Gravity. It pulls straight down with the same strength whatever else is going on.' },
+  gravity: { label: 'mg', color: 'ink', say: 'Gravity. It pulls toward the center of the planet, which from the ground is straight down, whatever else is going on.' },
   normal: { label: 'F_N', color: 'ink', say: 'The normal force: the surface pushing back, always square to the surface.' },
   friction: { label: 'f', color: 'ink', say: 'Friction. It runs along the surface and fights the sliding.' },
   tension: { label: 'T', color: 'ink', say: 'Tension. A rope can only pull, and it pulls along its own length.' },
@@ -11,6 +11,9 @@ export const kinds = {
   drag: { label: 'bv', color: 'ink', say: 'Drag. It points against the motion and grows with speed.' },
   electric: { label: 'qE', color: 'ink', say: 'The electric force. It runs along the field for a positive charge and against it for a negative one.' },
   magnetic: { label: 'qvB', color: 'ink', say: 'The magnetic force. It is always square to the velocity, so it steers without speeding anything up.' },
+  wire: { label: 'BIL', color: 'ink', say: 'The push of a magnetic field on a wire with current in it. It is square to both the wire and the field.' },
+  induced: { label: 'F_mag', color: 'ink', say: 'The push from currents that the motion itself started. It always fights the motion.' },
+  voltage: { label: 'V', color: 'ink', say: 'Voltage, not a force. The arrow points to the higher side, and it is longer where more of the battery’s voltage is.' },
   velocity: { label: 'v', color: 'blue', say: 'Velocity, not a force. It shows which way and how fast the object is moving right now.' },
   momentum: { label: 'p', color: 'blue', say: 'Momentum: mass times velocity. It points the way the object moves.' },
   net: { label: 'F_net', color: 'red', say: 'The net force: every force added together. The acceleration points this way.' },

@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { Stage } from '../stage/stage.ts';
 import { levels } from './catalogue.ts';
 import { oneShots, question } from './one-shots.ts';
-import type { Level, Values } from './types.ts';
+import type { Level, LevelScene, Values } from './types.ts';
 
 beforeAll(() => {
   const pen: unknown = new Proxy({}, { get: (_, key) => (key === 'canvas' ? { width: 100, height: 100 } : key === 'measureText' ? () => ({ width: 10 }) : () => {}), set: () => true });
@@ -18,16 +18,19 @@ it('only asks about levels that exist', () => {
 
 describe.each(entries.map((entry) => [entry.id, entry] as const))('%s', (id, entry) => {
   let level: Level;
+  let scene: LevelScene;
+  let said = '';
   beforeAll(async () => {
     level = await entry.load();
+    // One scene for every run, the way a player meets it.
+    scene = level.build({ props: new THREE.Group(), paper: new THREE.Color(), floor: 0 } as unknown as Stage, ({ headline }) => (said = headline));
   });
 
   const play = (settings: Values) => {
-    let said = '';
-    const scene = level.build({ props: new THREE.Group(), paper: new THREE.Color(), floor: 0 } as unknown as Stage, ({ headline }) => (said = headline));
+    said = '';
     scene.set({ ...Object.fromEntries(level.controls.map(({ id, start }) => [id, start])), ...settings });
     scene.run();
-    for (let frame = 0; frame < 2000 && !said; frame++) scene.update(1 / 20);
+    for (let frame = 0; frame < 1000 && !said; frame++) scene.update(1 / 10);
     return said;
   };
 

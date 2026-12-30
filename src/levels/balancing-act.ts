@@ -25,7 +25,7 @@ export default defineLevel({
   goals: [
     { id: 'level', text: 'Keep the beam level' },
     { id: 'light', text: 'Balance it with 2 kg or less' },
-    { id: 'close', text: 'Balance it from half a metre or closer' },
+    { id: 'close', text: 'Balance it from half a meter or closer' },
   ],
   steps: {
     default: [

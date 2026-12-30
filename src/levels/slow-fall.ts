@@ -153,7 +153,7 @@ export default defineLevel({
     const height = (d: number) => top - d * SCALE + 0.05;
     const pair = (d: number, v: number, { pipe, wall, strength }: typeof SHOW) => {
       const ratio = Number.isFinite(steady(pipe, wall, strength)) ? v / steady(pipe, wall, strength) : 0;
-      return [arrow('gravity', LEFT, height(d), 0, -0.85), ...(ratio > 0.02 ? [arrow('magnetic', LEFT, height(d), 0, 0.85 * ratio, 'F_mag')] : [])];
+      return [arrow('gravity', LEFT, height(d), 0, -0.85), ...(ratio > 0.02 ? [arrow('induced', LEFT, height(d), 0, 0.85 * ratio, 'F_mag')] : [])];
     };
     return {
       bounds: { left: -2.9, right: 3.7, bottom: -0.7, top: 4.6 },
