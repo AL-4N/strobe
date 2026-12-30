@@ -104,6 +104,7 @@ export default defineLevel({
     return {
       time: 1.8,
       at: (t) => ({ grow: THREE.MathUtils.smoothstep(t, 0, 1.4) }),
+      sounds: [{ at: 0, play: 'whoosh', last: 1.4, loud: 0.6 }, { at: 1.4, play: 'ping', loud: fits ? 0.6 : 0 }],
       result: {
         headline: fits ? ['The same field all over the sphere', 'Even around the side, nothing through the ends', 'Two faces do all the work'][charge]! : `True, but hard work: ${reason}`,
         met: met({ ball: fits && charge === 0, line: fits && charge === 1, sheet: fits && charge === 2 }),

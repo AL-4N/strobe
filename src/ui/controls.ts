@@ -7,6 +7,12 @@ interface Actions {
   run(): void;
 }
 
+/** A setting as the player reads it: "8.8 m/s", "35°". */
+export function amount({ unit, step }: Pick<Control, 'unit' | 'step'>, value: number) {
+  const places = step < 0.1 ? 2 : step < 1 ? 1 : 0;
+  return `${value.toFixed(places).replace('-', '−')}${unit === '°' || !unit ? unit : ` ${unit}`}`;
+}
+
 /** Sliders, live readouts and the main button. */
 export function controlDock(level: Level, start: Values, { change, run }: Actions) {
   const sliders = level.controls.map((control) => (control.names ? picker : slider)(control, start[control.id]!, change));
@@ -57,8 +63,7 @@ function picker(control: Control, start: number, change: Actions['change']) {
 
 function slider(control: Control, start: number, change: Actions['change']) {
   const { id, min, max, step } = control;
-  const places = step < 0.1 ? 2 : step < 1 ? 1 : 0;
-  const format = (value: number) => `${value.toFixed(places).replace('-', '−')}${control.unit === '°' || !control.unit ? control.unit : ` ${control.unit}`}`;
+  const format = (value: number) => amount(control, value);
   const set = (value: number) => change({ [id]: Math.min(max, Math.max(min, Math.round(value / step) * step)) });
 
   const input = h('input', { type: 'range', id: `control-${id}`, min, max, step, value: start, oninput: () => set(input.valueAsNumber) });

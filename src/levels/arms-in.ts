@@ -84,6 +84,7 @@ export default defineLevel({
     return {
       time: spin.time,
       at: spin.at,
+      sounds: [{ at: 1.2, play: 'whoosh', last: 1.2, loud: Math.min(1, 0.3 + ratio / 5) }],
       result: {
         headline: `Now ${ratio.toFixed(2)} times the starting spin`,
         met: met({ three: near(ratio, 3, 0.09), five: near(ratio, 5, 0.15), half: near(ratio, 0.5, 0.012) }),

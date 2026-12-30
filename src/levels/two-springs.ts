@@ -12,6 +12,9 @@ const SHOW = { mass: 4, stiffness: 160 };
 
 export const period = (mass: number, stiffness: number) => 2 * Math.PI * Math.sqrt(mass / stiffness);
 
+/** A note each time a cart gets back to where it started. */
+const returns = (beat: number, pitch: number) => Array.from({ length: 1 + Math.floor(TIME / beat) }, (_, n) => ({ at: n * beat, play: 'ping' as const, pitch, loud: 0.5 }));
+
 export default defineLevel({
   id: 'two-springs',
   title: 'Two springs',
@@ -76,6 +79,7 @@ export default defineLevel({
     return {
       time: TIME,
       at: (t) => ({ t, red: Math.cos((2 * Math.PI * t) / mine), blue: Math.cos((2 * Math.PI * t) / theirs) }),
+      sounds: [...returns(theirs, 587), ...returns(mine, 880)],
       result: {
         headline: match ? 'In step with blue' : `Red takes ${ratio.toFixed(2)} times as long as blue`,
         met: met({ match: match && !near(mass, RIVAL.mass, 0.01), heavy: match && mass >= 4, double: near(ratio, 2, 0.01) }),

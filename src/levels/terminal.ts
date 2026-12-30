@@ -95,6 +95,7 @@ export default defineLevel({
     return {
       time,
       at: (t) => ({ t, ...falling(mass, drag, t) }),
+      sounds: [{ at: 0, play: 'whoosh', last: time, loud: 0.7 }],
       result: {
         headline: same ? 'That’s the same fall' : `Levels off at ${top.toFixed(1)} m/s. The recording levels off at ${RECORDED}`,
         met: met({ match: same, heavy: same && mass >= 1.5 - 1e-6, double: near(top, 2 * RECORDED, 0.15) }),

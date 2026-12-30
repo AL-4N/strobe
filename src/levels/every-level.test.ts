@@ -5,7 +5,7 @@ import type { Stage } from '../stage/stage.ts';
 import { toMathML } from '../ui/math.ts';
 import { levels } from './catalogue.ts';
 import type { PlannedLevel } from './kit.ts';
-import type { Level, Look, Result, Step, Values } from './types.ts';
+import type { Cue, Level, Look, Result, Step, Values } from './types.ts';
 
 /** Props paint labels on canvases. There's no page here, so give them one that ignores everything. */
 beforeAll(() => {
@@ -90,10 +90,12 @@ describe.each(Object.values(levels).map((entry) => [entry.id, entry] as const))(
   it('plays to the end and says what happened', () => {
     const results: Result[] = [];
     const stage = fakeStage();
-    const scene = level.build(stage, (result) => results.push(result));
+    let heard: Cue[] = [];
+    const scene = level.build(stage, (result) => results.push(result), (cue) => heard.push(cue));
     scene.overlay(true);
     for (const pick of ['start', 'min', 'max'] as const) {
       const values = Object.fromEntries(level.controls.map((control) => [control.id, control[pick]]));
+      heard = [];
       scene.set(values);
       scene.run();
       let frames = 0;
@@ -106,6 +108,12 @@ describe.each(Object.values(levels).map((entry) => [entry.id, entry] as const))(
         expect(Number.isFinite(amount)).toBe(true);
       }
       expect(Object.values(scene.drag({ x: 1, y: 1 })).every(Number.isFinite)).toBe(true);
+      expect(heard.length, `${pick}: can be heard`).toBeGreaterThan(0);
+      expect(heard.length, `${pick}: isn't a racket`).toBeLessThan(45);
+      if (planned(level)) expect(heard, 'every sound falls inside the run').toHaveLength(level.plan(values).sounds!.length);
+      for (const { at, loud = 1, pitch = 440, last = 0 } of heard) {
+        expect([at >= 0, loud >= 0, loud <= 1.2, pitch >= 40, pitch <= 4000, last >= 0, last < 30], JSON.stringify({ at, loud, pitch, last })).not.toContain(false);
+      }
       // Runs follow one another here, so this also catches a new run piling onto the last one.
       for (const poses of copiesIn(stage.props)) {
         const merged = poses.flatMap((pose, i) => poses.slice(i + 1).filter((other) => overlaps(pose, other)));

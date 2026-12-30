@@ -96,6 +96,7 @@ export default defineLevel({
         v: t < hit ? speed : -bounce * speed,
         angle: t < hit ? 0 : Math.min(Math.PI / 2, Math.max(0, tilt.at(t - hit).angle)),
       }),
+      sounds: [{ at: hit, play: bounce ? 'clack' : 'thud', loud: 0.4 + speed / 14 }, ...(tilt.time ? [{ at: hit + tilt.time, play: 'thud' as const, loud: over ? 1 : 0.35 }] : [])],
       result: {
         headline: over ? `Knocked it over with ${j.toFixed(1)} N·s` : `Only ${j.toFixed(1)} N·s, so it rocked back`,
         met: met({ over, slow: over && speed <= 4.5 + 1e-6, stick: over && bounce === 0 }),

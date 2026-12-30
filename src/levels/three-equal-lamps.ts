@@ -110,6 +110,7 @@ export default defineLevel({
     return {
       time: 2.4,
       at: (t) => ({ on: 1 - Math.exp(-3.2 * t), gone: Math.max(0, t - 0.15) }),
+      sounds: [{ at: 0, play: 'click' }],
       result: {
         headline: equal ? `All equal, ${b.toFixed(1)} W each` : a > b ? `A gives ${(a / b).toFixed(1)} times the light of B and C` : `B and C each give ${(b / a).toFixed(1)} times the light of A`,
         met: met({ equal, bright: equal && voltage <= 9 && b > 6, pair: equal && wiring === 2 }),

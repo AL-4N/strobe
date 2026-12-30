@@ -9,7 +9,7 @@ import type { Stage } from '../stage/stage.ts';
 import { Strobe } from '../stage/strobe.ts';
 import { arrow } from './forces.ts';
 import { around } from './kit.ts';
-import type { Level, LevelScene, Look, Result, Step, Values } from './types.ts';
+import type { Level, LevelScene, Look, Result, Step, Values, Cue } from './types.ts';
 
 /** The launcher's pivot and the cup's rim are at the same height, so the range equation applies. */
 const HEIGHT = 1;
@@ -119,7 +119,7 @@ const level: Level = {
     { id: 'slowest', text: 'Land it with the slowest launch that can reach' },
   ],
   steps: { default: [FORCES, SPLIT, TRADE, PAIRS, SLOWEST], 'physics-c-mechanics': [FORCES, SPLIT, SLOPE, SLOWEST] },
-  build: (stage, done) => new Scene(stage, done),
+  build: (stage, done, hear) => new Scene(stage, done, hear),
 };
 export default level;
 
@@ -148,9 +148,11 @@ class Scene implements LevelScene {
   private landed: Shot[] = [];
 
   private readonly done: (result: Result) => void;
+  private readonly hear: (cue: Cue) => void;
 
-  constructor(stage: Stage, done: (result: Result) => void) {
+  constructor(stage: Stage, done: (result: Result) => void, hear: (cue: Cue) => void = () => {}) {
     this.done = done;
+    this.hear = hear;
     const { props, paper } = stage;
     const ink = paint(INK);
     const brass = metal(BRASS);
@@ -230,6 +232,7 @@ class Scene implements LevelScene {
     this.strobe.begin();
     this.body = launch(this.values.speed!, rad(this.values.angle!), 0, HEIGHT);
     this.phase = 'flying';
+    this.hear({ at: 0, play: 'pop' });
     this.time = this.shots = this.sinceCup = this.bounces = 0;
     this.clock.reset();
   }
@@ -250,7 +253,7 @@ class Scene implements LevelScene {
     const still = this.phase === 'still' || this.phase === 'in-cup';
     const [vx, vy] = still ? [0, 0] : [v.vx, v.vy];
     return [
-      { label: 'Across', value: `${vx.toFixed(1)} m/s`, amount: vx / speed.max, signed: true },
+      { label: 'Across', value: `${vx.toFixed(1).replace('-', '−')} m/s`, amount: vx / speed.max, signed: true },
       { label: 'Up', value: `${vy.toFixed(1).replace('-', '−')} m/s`, amount: vy / speed.max, signed: true },
     ];
   }
@@ -339,6 +342,7 @@ class Scene implements LevelScene {
       body.y = ground;
       body.vy = Math.abs(body.vy) * 0.55;
       body.vx *= 0.8;
+      this.hear({ at: this.time, play: 'thud', loud: 0.5 / (this.bounces + 1) });
       if (++this.bounces > 7) {
         this.phase = 'still';
         return false;
@@ -374,10 +378,12 @@ class Scene implements LevelScene {
       this.landed.push(shot);
       this.phase = 'in-cup';
       headline = 'In the cup';
+      this.hear({ at: this.time, play: 'clack', loud: 0.7 });
     } else {
       this.phase = 'loose';
       if (off < CUP.outer + BALL * 0.7) {
         headline = 'Off the rim';
+        this.hear({ at: this.time, play: 'clack' });
         this.body.vy *= -0.45;
         this.body.vx = Math.sign(shot.miss) * Math.max(0.8, Math.abs(this.body.vx) * 0.4);
       }

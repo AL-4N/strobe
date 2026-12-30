@@ -208,6 +208,21 @@
   transition: translate 0.2s var(--settle);
 }
 
+.start-here {
+  display: block;
+  width: max-content;
+  margin: -1.35rem 0 0.4rem -0.15rem;
+  padding: 0.15rem 0.7rem 0.25rem;
+  font-size: var(--text-s);
+  color: var(--chalk);
+  background: var(--ink);
+  border-radius: 99rem;
+}
+
+.level-link:has(.start-here) {
+  margin-top: 0.6rem;
+}
+
 .level-link:hover {
   translate: 0 -2px;
 }

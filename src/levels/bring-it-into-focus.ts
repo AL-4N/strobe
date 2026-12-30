@@ -87,6 +87,7 @@ export default defineLevel({
     return {
       time: 2.4,
       at: (t) => ({ travel: Math.min(1, t / 1.5), picture: THREE.MathUtils.smoothstep(t, 1.4, 2.2) }),
+      sounds: [{ at: 0, play: 'scrape', last: 0.25 }, ...(sharp ? [{ at: 2, play: 'ping' as const, loud: 0.6 }] : [])],
       result: {
         headline: sharp ? (near(size, 1, 0.03) ? 'Sharp, and exactly life size' : `Sharp, and ${size > 1 ? `${size.toFixed(1)} times as big` : `${(1 / size).toFixed(1)} times smaller`}`) : !real ? 'No picture: the light never comes together' : `Blurry. The light meets ${Math.abs(miss).toFixed(0)} cm ${miss > 0 ? 'before' : 'past'} the screen`,
         met: met({ sharp, triple: sharp && near(size, 3, 0.1), life: sharp && near(size, 1, 0.03) }),

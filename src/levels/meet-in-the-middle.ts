@@ -76,6 +76,7 @@ export default defineLevel({
     return {
       time,
       at: (t) => ({ blue: blue * t, red: start - red * t }),
+      sounds: [{ at: time, play: 'clack', loud: 0.8 }],
       result: {
         headline: flagged ? 'Met at the flag' : `Met ${Math.abs(off).toFixed(2)} m ${off < 0 ? 'before' : 'past'} the flag`,
         met: met({ flag: flagged, quick: flagged && time < 2, double: flagged && near(red, 2 * blue, 0.01) }),

@@ -97,6 +97,7 @@ export default defineLevel({
         const s = Math.min(stop, t - fall);
         return { t, y: -(speed * s - 0.5 * slow * s * s), v: speed - slow * s, push: s < stop ? force : WEIGHT, broken: !whole && s > stop * 0.3, since: s };
       },
+      sounds: whole ? [{ at: fall, play: 'thud', loud: 0.45 }] : [{ at: fall + stop * 0.3, play: 'crack' }],
       result: {
         headline: whole ? `Safe, with a push of ${force.toFixed(1)} N` : `Cracked at ${force.toFixed(0)} N`,
         met: met({ whole, high: whole && height >= 3 - 1e-6, gentle: whole && height >= 2 - 1e-6 && force <= 5 * WEIGHT + 1e-9 }),

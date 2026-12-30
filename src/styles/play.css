@@ -84,6 +84,47 @@
   translate: -3px 0;
 }
 
+.play-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.sound {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-block: -0.4rem;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.sound:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.sound svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sound .cone {
+  fill: currentColor;
+}
+
+.sound[aria-pressed='true'] .cross,
+.sound[aria-pressed='false'] .waves {
+  display: none;
+}
+
 .play h1 {
   font-size: var(--text-xl);
   font-weight: 800;
@@ -136,6 +177,19 @@
   }
 }
 
+/* A target that came with a friend's link. */
+.goals .dared {
+  font-weight: 700;
+}
+
+.goals .dared i {
+  border-style: dashed;
+}
+
+.goals .dared[data-met] i {
+  border-style: solid;
+}
+
 .tools {
   display: grid;
   justify-items: stretch;
@@ -176,6 +230,110 @@
   font-weight: 800;
   letter-spacing: -0.025em;
   line-height: 1.1;
+}
+
+/* What to do about a result: the verdict on a one-shot, and links to send. */
+.after {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  margin: -0.1rem 0 0.9rem;
+  font-size: var(--text-l);
+  line-height: 1.25;
+}
+
+.after:empty {
+  display: none;
+}
+
+.after > * {
+  pointer-events: auto;
+}
+
+.after .link {
+  font-size: var(--text-s);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+/* One shot swaps the goals and the sliders for a question and one box to fill in. */
+.shot[hidden],
+.play[data-shot] :is(.goals, .dock) {
+  display: none;
+}
+
+.shot {
+  display: none;
+  pointer-events: auto;
+}
+
+.play[data-shot] .shot {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.25rem;
+}
+
+.play[data-shot] .play-title {
+  grid-column: 1 / 3;
+  max-width: 46rem;
+}
+
+.play[data-shot] .brief {
+  display: block;
+  font-size: var(--text-l);
+  text-wrap: pretty;
+}
+
+.reply-box {
+  position: relative;
+  display: grid;
+  gap: 0.35rem;
+  font-size: var(--text-m);
+}
+
+.reply-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-size: var(--text-l);
+  font-weight: 700;
+}
+
+.reply-line input {
+  width: 8.5rem;
+  padding: 0.55rem 0.9rem 0.6rem;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--ink);
+  background: var(--chalk);
+  border: 0;
+  border-radius: 0.75rem;
+  box-shadow: 0 0.3rem 0.8rem rgb(29 26 61 / 0.22);
+}
+
+.reply-line input:read-only {
+  color: inherit;
+  background: transparent;
+  box-shadow: inset 0 0 0 2.5px currentColor;
+}
+
+.reply-unit {
+  min-width: 3.5rem;
+}
+
+.reply-note:not(:empty) {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 0;
+  width: max-content;
+  max-width: min(22rem, 80vw);
+  padding: 0.35rem 0.8rem 0.45rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--chalk);
+  border-radius: 0.75rem;
 }
 
 .dock {
@@ -392,6 +550,63 @@
   display: none;
 }
 
+/* Hints for a first level. One bubble, pointing at one thing. */
+.tip {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: max-content;
+  max-width: min(20rem, calc(100vw - 1.5rem));
+  padding: 0.65rem 0.4rem 0.7rem 1.1rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+  background: var(--chalk);
+  border-radius: 1.1rem;
+  box-shadow: 0 0.5rem 1.5rem rgb(29 26 61 / 0.3);
+}
+
+.tip[hidden] {
+  display: none;
+}
+
+.tip::after {
+  content: '';
+  position: absolute;
+  top: calc(100% - 0.5rem);
+  left: clamp(0.9rem, calc(var(--tail) - 0.5rem), calc(100% - 1.9rem));
+  width: 1rem;
+  height: 1rem;
+  background: var(--chalk);
+  border-radius: 0.15rem;
+  rotate: 45deg;
+}
+
+.tip[data-below]::after {
+  top: -0.5rem;
+}
+
+.tip button {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.5rem;
+  line-height: 1;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.tip button:hover {
+  background: var(--wall);
+}
+
 /* "Why it works": one step at a time, with the scene moving in beside it. */
 .note {
   position: absolute;
@@ -420,7 +635,7 @@
 }
 
 /* The controls would act on a scene that is busy explaining. */
-.play[data-touring] :is(.play-bottom, .goals, .brief, .tools) {
+.play[data-touring] :is(.play-bottom, .goals, .play-title .brief, .tools) {
   display: none;
 }
 
@@ -661,8 +876,47 @@
 }
 
 @media (max-width: 40rem) {
-  .play-title {
+  .play-title,
+  .play[data-shot] .play-title {
     padding-right: 0;
+  }
+
+  /* One shot changes the whole level, so on phones it sits up by the title, out of the row. */
+  .play .single {
+    position: absolute;
+    top: clamp(0.6rem, 2vh, 1.1rem);
+    right: var(--edge);
+  }
+
+  .play[data-shot] .brief {
+    font-size: var(--text-m);
+    line-height: 1.3;
+  }
+
+  .play[data-shot] .shot {
+    gap: 0.6rem;
+  }
+
+  .reply-line input {
+    width: 6.5rem;
+    padding: 0.5rem 0.7rem;
+    font-size: 1.4rem;
+  }
+
+  .reply-unit {
+    min-width: 0;
+  }
+
+  .shot .go {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 0.75rem;
+  }
+
+  .after {
+    gap: 0.4rem 0.6rem;
+    margin-bottom: 0.5rem;
+    font-size: var(--text-m);
   }
 
   .tools {
@@ -749,7 +1003,7 @@
   }
 
   /* Once you've had a go you know what to do, and the result needs the space. */
-  .play[data-tried] .brief {
+  .play[data-tried]:not([data-shot]) .brief {
     display: none;
   }
 
@@ -835,7 +1089,7 @@
 
 /* Phones on their side. */
 @media (max-height: 32rem) {
-  .brief,
+  .play:not([data-shot]) .brief,
   .headline:empty {
     display: none;
   }

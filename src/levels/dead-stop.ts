@@ -89,6 +89,7 @@ export default defineLevel({
       time: hit + leave,
       marks: { hit },
       at: (t) => ({ t, red: t < hit ? 0.6 + speed * t : HIT + v1 * (t - hit), blue: HIT + (t < hit ? 0 : v2 * (t - hit)), v1: t < hit ? speed : v1, v2: t < hit ? 0 : v2 }),
+      sounds: [{ at: hit, play: bounce ? 'clack' : 'thud', loud: 0.3 + speed / 6 }],
       result: {
         headline: stop ? 'Red stopped dead' : bounce === 0 ? `Stuck together at ${v2.toFixed(2)} m/s` : v1 > 0 ? `Red kept going at ${v1.toFixed(2)} m/s` : `Red bounced back at ${(-v1).toFixed(2)} m/s`,
         met: met({ stop, soft: stop && bounce <= 0.6 + 1e-6, stick: bounce === 0 }),

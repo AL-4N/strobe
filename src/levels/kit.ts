@@ -4,7 +4,7 @@ import type { Stage } from '../stage/stage.ts';
 import { pickCopies, poseOf, type Copy } from '../stage/copies.ts';
 import { Strobe } from '../stage/strobe.ts';
 import type { Force } from './forces.ts';
-import type { Bounds, Control, Level, LevelScene, Look, Readout, Result, Step, Values } from './types.ts';
+import type { Bounds, Control, Cue, Level, LevelScene, Look, Readout, Result, Step, Values } from './types.ts';
 
 /** A whole run worked out in advance, so it can be played, paused, scrubbed and tested. */
 export interface Plan<S> {
@@ -14,6 +14,8 @@ export interface Plan<S> {
   result: Result;
   /** Moments worth naming, in seconds, such as when two things collide. */
   marks?: Record<string, number>;
+  /** What the run sounds like, in any order. */
+  sounds?: Cue[];
 }
 
 type Knobs = Record<string, Omit<Control, 'id'>>;
@@ -58,7 +60,7 @@ export function defineLevel<S, K extends Knobs>(spec: Spec<S, K>): PlannedLevel 
     ...level,
     controls: Object.entries(controls).map(([id, control]) => ({ id, ...control })),
     plan: (values) => plan(values as Of<K>),
-    build: (stage, done) => new Show(stage, done, spec),
+    build: (stage, done, hear) => new Show(stage, done, spec, hear),
   };
 }
 
@@ -68,14 +70,18 @@ class Show<S, K extends Knobs> implements LevelScene {
   private readonly layer: ForceLayer;
   private readonly spec: Spec<S, K>;
   private readonly done: (result: Result) => void;
+  private readonly hear: ((cue: Cue) => void) | undefined;
   private values!: Of<K>;
   private plan!: Plan<S>;
   private t = 0;
   private copies: Copy[] = [];
   private shots = 0;
+  /** How far into the run the sounds have been played. */
+  private heard = -1;
   private playing = false;
 
-  constructor(stage: Stage, done: (result: Result) => void, spec: Spec<S, K>) {
+  constructor(stage: Stage, done: (result: Result) => void, spec: Spec<S, K>, hear?: (cue: Cue) => void) {
+    this.hear = hear;
     this.spec = spec;
     this.done = done;
     this.rig = spec.rig(stage);
@@ -96,6 +102,7 @@ class Show<S, K extends Knobs> implements LevelScene {
 
   run() {
     this.t = this.shots = 0;
+    this.heard = -1;
     this.playing = true;
     if (!this.strobes.length) return;
     const { time } = this.plan;
@@ -109,7 +116,13 @@ class Show<S, K extends Knobs> implements LevelScene {
     if (!this.playing) return false;
     const end = this.plan.time;
     // A tab that was in the background can report a huge dt. Don't skip the run.
-    this.t = Math.min(end, this.t + Math.min(dt, 0.1) * (this.spec.pace ?? 1));
+    const pace = this.spec.pace ?? 1;
+    this.t = Math.min(end, this.t + Math.min(dt, 0.1) * pace);
+    for (const cue of this.plan.sounds ?? []) {
+      // A run can be shown slower or faster than life. Sounds that carry on have to keep up with it.
+      if (cue.at > this.heard && cue.at <= this.t) this.hear?.(cue.last ? { ...cue, last: cue.last / pace } : cue);
+    }
+    this.heard = this.t;
     for (; this.shots < this.copies.length && this.copies[this.shots]!.t <= this.t + 1e-9; this.shots++) {
       const { object, pose } = this.copies[this.shots]!;
       this.strobes[object]!.add(pose);

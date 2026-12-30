@@ -92,6 +92,7 @@ export default defineLevel({
         const now = gain(kappa, s);
         return { t, s, c: now, volts: battery ? SUPPLY : SUPPLY / now, charge: battery ? now : 1, energy: battery ? now : 1 / now };
       },
+      sounds: [{ at: 0.15, play: 'scrape', last: 1.85, loud: 0.6 }],
       result: {
         headline: `${c.toFixed(2).replace(/\.?0+$/, '')} times the capacitance, ${u.toFixed(2).replace(/\.?0+$/, '')} times the energy`,
         met: met({ triple: near(c, 3, 0.03), half: near(u, 0.5, 0.01), twice: near(u, 2, 0.02) }),

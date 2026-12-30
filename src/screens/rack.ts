@@ -11,6 +11,8 @@ import { h } from '../ui/dom.ts';
 export function rackScreen({ course, lost }: Extract<Route, { screen: 'rack' }>): Screen {
   const all = course.units.flatMap((unit) => unit.levels);
   const ready = all.filter((level) => level.playable).length;
+  // Someone new to a course needs somewhere to begin.
+  const first = all.every((level) => !level.playable || !goalsMet(level.id).size) ? all.find((level) => level.playable) : undefined;
 
   const root = h(
     'main',
@@ -26,13 +28,13 @@ export function rackScreen({ course, lost }: Extract<Route, { screen: 'rack' }>)
     h(
       'div',
       { class: 'rail', tabindex: 0, role: 'group', 'aria-label': 'Units' },
-      h('ol', { class: 'strips' }, ...course.units.map((unit, index) => strip(course, unit, index))),
+      h('ol', { class: 'strips' }, ...course.units.map((unit, index) => strip(course, unit, index, first))),
     ),
     h(
       'footer',
       { class: 'rack-foot' },
       h('p', {}, 'Longer paper means a bigger share of the exam.'),
-      h('p', {}, ready === all.length ? `${ready} levels, with three goals in each.` : `${ready} of ${all.length} levels are ready to play.`),
+      h('p', {}, ready === all.length ? `${ready} levels. Each circle is a goal, and it fills in when you meet it.` : `${ready} of ${all.length} levels are ready to play.`),
     ),
   );
   let left = false;
@@ -75,7 +77,7 @@ function courseLink(course: Course, current: Course) {
   return h('a', { href: rackPath(course), 'aria-current': course === current && 'page' }, course.name);
 }
 
-function strip(course: Course, unit: Unit, index: number) {
+function strip(course: Course, unit: Unit, index: number, first: LevelEntry | undefined) {
   const [low, high] = unit.weight;
   const paper = papers[unit.paper];
   return h(
@@ -95,13 +97,13 @@ function strip(course: Course, unit: Unit, index: number) {
         { class: 'paper', 'aria-label': `Unit ${unit.number}, ${unit.official}` },
         h('h2', {}, unit.name),
         h('p', { class: 'share' }, `${low} to ${high}%`, h('span', { class: 'sr-only' }, ' of the multiple-choice score')),
-        h('ul', {}, ...unit.levels.map((level) => levelItem(course, level))),
+        h('ul', {}, ...unit.levels.map((level) => levelItem(course, level, level === first))),
       ),
     ),
   );
 }
 
-function levelItem(course: Course, level: LevelEntry) {
+function levelItem(course: Course, level: LevelEntry, first: boolean) {
   if (!level.playable) {
     return h('li', { class: 'planned' }, level.title, h('span', { class: 'sr-only' }, ' (not built yet)'));
   }
@@ -118,6 +120,7 @@ function levelItem(course: Course, level: LevelEntry) {
         onpointerenter: () => void level.load(),
         onfocus: () => void level.load(),
       },
+      first && h('span', { class: 'start-here' }, 'Start here'),
       level.title,
       h(
         'span',

@@ -101,6 +101,7 @@ export default defineLevel({
     return {
       time: Math.max(mine, theirs),
       at: (t) => ({ front: Math.min(RUN, 0.5 * a * t * t), back: Math.min(RUN, 0.5 * b * t * t), v: t < mine ? a * t : 0, rival: t < theirs ? b * t : 0 }),
+      sounds: [{ at: 0, play: 'scrape', loud: 0.4, last: Math.max(mine, theirs) }, { at: mine, play: 'ping', pitch: 880 }, { at: theirs, play: 'ping', pitch: 660, loud: 0.7 }],
       result: {
         headline: tie ? 'A tie' : `Your ${NAMES[front]!.toLowerCase()} ${win ? 'won' : 'lost'} by ${Math.abs(mine - theirs).toFixed(2)} s`,
         met: met({ win: win && back === 1, tie: tie && !near(size, BACK_SIZE, 0.01), small: win && back === 2 && size <= 0.15 + 1e-6 }),

@@ -99,6 +99,7 @@ export default defineLevel({
         const total = t < fill ? DEEP * (1 - (1 - t / fill) ** 2) : Math.min(bottom, DEEP + 0.25 * down * down);
         return { deep: Math.min(DEEP, total), drop: total - Math.min(DEEP, total), tip: Math.sin(Math.min(1, down / 1.4) * Math.PI) * 0.22 };
       },
+      sounds: floats ? [{ at: 0.2, play: 'splash', loud: 0.4 }] : [{ at: 0, play: 'pour', last: fill }, { at: fill, play: 'splash' }],
       result: {
         headline: floats ? (brim ? `Floating with ${Math.round(spare * 1000)} g to spare` : `Floating, with room for ${spare.toFixed(1)} kg more`) : `Sunk, ${(-spare).toFixed(1)} kg too heavy`,
         met: met({ carry: floats && cargo >= 12 - 1e-6, brim, sea: brim && water === 1 }),

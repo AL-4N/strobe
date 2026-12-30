@@ -78,6 +78,7 @@ export default defineLevel({
     return {
       time: Math.max(mine, theirs),
       at: (t) => ({ t, red: Math.min(LENGTH, speed * t), blue: Math.min(LENGTH, RIVAL.speed * t) }),
+      sounds: [{ at: 0, play: 'hum', pitch: 50 + p / 2, last: mine, loud: 0.8 }, { at: 0, play: 'hum', pitch: 50 + q / 2, last: theirs, loud: 0.6 }],
       result: {
         headline: `${p.toFixed(0)} watts for ${mine.toFixed(1)} s`,
         met: met({ half: same && near(speed, 2 * RIVAL.speed, 0.01), light: near(mass, RIVAL.mass / 2, 0.01) && near(p, 2 * q, 0.5), lazy: same && near(p, q / 2, 0.5) }),

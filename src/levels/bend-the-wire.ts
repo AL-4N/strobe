@@ -81,6 +81,7 @@ export default defineLevel({
         const on = THREE.MathUtils.smoothstep(t, 0, 1.3);
         return { on, total: ROOM + arcField(current, radius, angle) * on, gone: Math.max(0, t - 0.3) };
       },
+      sounds: [{ at: 0, play: 'click' }, { at: 0.05, play: 'hum', pitch: 110, last: 1.9, loud: Math.abs(current) / 6 }],
       result: {
         headline: cancel ? 'Cancelled: nothing left at the dot' : `${Math.abs(total).toFixed(1)} µT left, pointing ${total > 0 ? 'out at you' : 'into the board'}`,
         met: met({ cancel, half: cancel && angle <= 180, double: near(total, 2 * ROOM, 0.7) }),

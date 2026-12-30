@@ -89,6 +89,7 @@ export default defineLevel({
     return {
       time: lifts ? swing.time : 0.9,
       at: (t) => (lifts ? { open: swing.at(t).open } : { open: 0.012 * Math.sin(t * 9) ** 2 * Math.min(1, pull / NEEDED) }),
+      sounds: lifts ? [{ at: 0, play: 'scrape', last: swing.time, loud: 0.6 }, { at: swing.time, play: 'thud' }] : [{ at: 0.1, play: 'thud', loud: 0.35 }],
       result: {
         headline: lifts ? `Open, with ${force} N` : `${pull.toFixed(1)} N·m isn’t enough to lift it`,
         met: met({ open: lifts, least: lifts && force <= Math.ceil(NEEDED / LENGTH), slant: lifts && angle <= 45 }),

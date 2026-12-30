@@ -94,6 +94,7 @@ export default defineLevel({
     return {
       time: TIME,
       at: (t) => ({ counted: Math.min(1, t / 1.8) * slices, turn: t > 1.8 ? 0.36 * Math.sin((t - 1.8) * (2.1 / Math.sqrt(truth))) * Math.exp(-(t - 1.8) * 0.9) : 0 }),
+      sounds: Array.from({ length: Math.min(24, slices) }, (_, n) => ({ at: ((n + 1) / Math.min(24, slices)) * 1.8, play: 'tick', loud: 0.7 })),
       result: {
         headline: close ? `${sum.toFixed(3)} kg·m², within 1% of the true value` : `${sum.toFixed(3)} kg·m², ${(off * 100).toFixed(0)}% short of the true value`,
         met: met({ close, easy: close && Math.abs(axis - 0.5) < 1e-6, few: close && slices <= 5 }),

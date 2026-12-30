@@ -90,6 +90,7 @@ export default defineLevel({
         const s = ease((t - 2 * LONG - SHORT) / SHORT);
         return { leg: 3, p: back + (out - back) * s, V: SMALL, work, heat: t >= TIME ? 0 : Math.sign(out - back) };
       },
+      sounds: [{ at: 0, play: 'whoosh', last: LONG, loud: 0.6 }, { at: LONG, play: 'click', loud: 0.6 }, { at: LONG + SHORT, play: 'whoosh', last: LONG, loud: 0.4 }, { at: 2 * LONG + SHORT, play: 'click', loud: 0.6 }],
       result: {
         headline: work > 0 ? `${work.toFixed(0)} J of work out` : work < 0 ? `${(-work).toFixed(0)} J of work put in` : 'No work either way',
         met: met({ lots: work >= 400 - 1e-6, gentle: near(work, 200, 5) && Math.max(out, back) <= 150, fridge: work < -1e-6 }),

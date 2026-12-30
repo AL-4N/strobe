@@ -86,6 +86,7 @@ export default defineLevel({
     return {
       time,
       at: (t) => ({ s: holds ? START : START - 0.5 * pull * t * t, slipping: !holds }),
+      sounds: holds ? [{ at: 0, play: 'click' }] : [{ at: 0, play: 'scrape', last: time }, { at: time, play: 'thud', loud: 0.4 + mass / 8 }],
       result: {
         headline: !holds ? `Slipped at ${angle}°` : edge ? `Held at ${angle}°, only just` : `Held at ${angle}° with grip to spare`,
         met: met({ edge, heavy: edge && mass >= 3, steep: edge && angle >= 40 }),

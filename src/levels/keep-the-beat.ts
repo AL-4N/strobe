@@ -81,6 +81,7 @@ export default defineLevel({
     return {
       time,
       at: (t) => ({ angle: SWING * Math.cos((2 * Math.PI * t) / shown), beat: Math.cos((2 * Math.PI * t) / wanted), rate: -Math.sin((2 * Math.PI * t) / shown) }),
+      sounds: [...[0, 1, 2, 3].map((n) => ({ at: n * wanted, play: 'tick' as const })), ...Array.from({ length: 1 + Math.floor(time / shown) }, (_, n) => ({ at: n * shown, play: 'ping' as const, pitch: 740, loud: 0.5 }))],
       result: {
         headline: kept ? 'Right on the beat' : `Each swing takes ${mine.toFixed(2)} s, ${mine > wanted ? 'too slow' : 'too fast'}`,
         met: met({ two: kept && beat === 1, heavy: kept && beat === 1 && mass >= 3, one: kept && beat === 0 }),

@@ -113,6 +113,7 @@ export default defineLevel({
         // Past the gate there's no more field, so it just coasts.
         return t > slide.time && makes ? { x: 1 + speed * (t - slide.time), v: speed } : { x, v };
       },
+      sounds: goes ? [{ at: 0, play: 'scrape', loud: 0.4, last: slide.time }, ...(makes ? [{ at: slide.time, play: 'ping' as const }] : [])] : [{ at: 0, play: 'click' }],
       result: {
         headline: makes ? `Through the gate at ${speed.toFixed(2)} m/s` : goes ? 'It ran out of push before the gate' : charge === 0 ? 'No charge, so no push' : start === MIDDLE ? 'No slope at the start, so no push' : 'It’s pushed the wrong way, back against the stop',
         met: met({ plus: makes && charge > 0, two: makes && charge > 0 && near(speed, 2, 0.05), minus: makes && charge < 0 }),
