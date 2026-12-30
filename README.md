@@ -55,7 +55,7 @@ It is a static site on Cloudflare Workers, with no server code. `wrangler.jsonc`
 
 ## Keeping it safe
 
-- **Nothing secret belongs in this project.** The game needs no API key. Anything in `src/` or `public/` is sent to every player, so a key placed there is public, even while the repo is private.
+- **Nothing secret belongs in this project.** The game needs no API key. Anything in `src/` or `public/` is sent to every player, so a key placed there is public.
 - `npm run secrets` looks for keys, password files and personal paths in the repo and the built site. It runs before every deploy and in CI. It knows common key formats, not every possible secret.
 - `public/_headers` tells browsers to run only the site's own code, contact no other site, and refuse to be embedded in another page.
 - If a level ever needs a secret, put it on the server with `npx wrangler secret put NAME` and read it from a Worker, never from the page.
