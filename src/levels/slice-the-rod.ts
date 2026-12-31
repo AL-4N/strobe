@@ -55,7 +55,8 @@ export default defineLevel({
       {
         title: 'Add up the slices',
         text: 'Each bar is one slice, as tall as *r²*. Together they roughly cover the area under the curve. The corners that stick out and the gaps that are missed almost cancel.',
-        math: 'I ≈ Σ m_i r_i^2',
+        sheet: ['inertia'],
+        math: 'I ≈ ∑ M/N r_i^2',
         view: 'graph',
         values: SHOW,
         at: 0.7,
@@ -64,7 +65,8 @@ export default defineLevel({
       {
         title: 'Thinner and thinner',
         text: 'With more slices the steps disappear into the curve. In the limit, the sum becomes an integral.',
-        math: 'I = ∫ r^2 dm = M/L ∫ x^2 dx',
+        sheet: ['inertiaIntegral'],
+        math: ['dm = M/L dx', 'I = M/L ∫ x^2 dx'],
         view: 'graph',
         values: { slices: 20, axis: 0 },
         at: 1,
@@ -72,7 +74,7 @@ export default defineLevel({
       {
         title: 'Middle or end',
         text: 'Put the axis at the middle and nothing is farther than half a meter away. The same rod is then four times easier to spin than around its end.',
-        math: '1/12 ML^2  "against"  1/3 ML^2',
+        math: ['M/L ∫_{-L/2}^{L/2} x^2 dx = 1/12 ML^2', 'M/L ∫_0^L x^2 dx = 1/3 ML^2'],
         view: 'whole',
         values: { slices: 20, axis: 0.5 },
         at: 1,
@@ -80,7 +82,8 @@ export default defineLevel({
       {
         title: 'Anywhere else',
         text: 'Moving the axis a distance *d* from the center always adds *Md²*. That’s the parallel axis theorem, and it’s why the center is always the easiest place.',
-        math: 'I = I_"cm" + Md^2',
+        sheet: ['parallelAxis'],
+        math: '1/12 ML^2 + M par{L/2}^2 = 1/3 ML^2',
         view: 'whole',
         values: { slices: 20, axis: 0.2 },
         at: 1,

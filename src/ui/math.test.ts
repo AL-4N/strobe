@@ -24,3 +24,16 @@ test('signs that mean something in HTML are escaped', () => {
 test('two spaces leave a gap around words', () => {
   expect(toMathML('a  "so"  b')).toBe('<mi>a</mi><mspace width="0.45em"></mspace><mtext>so</mtext><mspace width="0.45em"></mspace><mi>b</mi>');
 });
+
+test('arrows on vectors, and bars and brackets as tall as what they hold', () => {
+  expect(toMathML('mvec{v}')).toBe('<mi>m</mi><mover accent="true"><mrow><mi>v</mi></mrow><mo stretchy="false">→</mo></mover>');
+  expect(toMathML('vec{F}_"net"')).toMatch(/^<msub><mover.*<\/mover><mtext>net<\/mtext><\/msub>$/);
+  expect(toMathML('abs{a/b}')).toMatch(/^<mrow><mo fence="true"[^>]*>\|<\/mo><mfrac>.*<\/mfrac><mo fence="true"[^>]*>\|<\/mo><\/mrow>$/);
+  expect(toMathML('par{a/b}^2')).toMatch(/^<msup><mrow>.*<\/mrow><mn>2<\/mn><\/msup>$/);
+});
+
+test('a minus sign hugs what follows when nothing comes before it', () => {
+  expect(toMathML('F = -kx')).toContain('<mo form="prefix">−</mo><mi>k</mi>');
+  expect(toMathML('a - b')).toBe('<mi>a</mi><mo>−</mo><mi>b</mi>');
+  expect(toMathML('mg - (-v)')).toContain('<mo>−</mo><mo stretchy="false">(</mo><mo form="prefix">−</mo>');
+});

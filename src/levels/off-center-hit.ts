@@ -40,6 +40,7 @@ export default defineLevel({
       {
         title: 'One hit, two jobs',
         text: 'The hammer gives the rod momentum, so its center moves off. Because it hits above the center, it also gives the rod spin.',
+        sheet: ['impulse', 'angularImpulse'],
         math: 'v = J/M,  ω = {Jh}/I',
         view: 'hit',
         values: { hit: 0.35, blow: 1.5 },
@@ -54,6 +55,7 @@ export default defineLevel({
       {
         title: 'The sliding part',
         text: 'Hit it dead center and that’s all there is. Every part of the rod moves forward at the same speed.',
+        math: 'h = 0  "so"  ω = 0',
         view: 'rod',
         values: { hit: 0, blow: 1.5 },
         at: 'after',
@@ -61,6 +63,7 @@ export default defineLevel({
       {
         title: 'Add the spinning part',
         text: 'Spin carries the top forward and the bottom backward, more the farther out you go. Add that to the slide and each part has its own speed.',
+        sheet: ['rolling'],
         math: 'v_"bottom" = v - ω L/2',
         view: 'rod',
         values: { hit: 0.35, blow: 1.5 },
@@ -77,7 +80,8 @@ export default defineLevel({
       },
       {
         title: 'Why a bat has a sweet spot',
-        text: 'Hold a bat at one end and hit the ball at the matching point, and the handle doesn’t jerk in your hands. Hit anywhere else and it stings.',
+        text: 'Hold a bat at one end and hit the ball at the matching point, and the handle doesn’t jerk in your hands. Hit anywhere else and it stings. On an even rod like this one, that point is two thirds of the way along.',
+        math: 'L/2 + L/6 = 2/3 L',
         view: 'whole',
         values: SHOW,
         at: 0.5,

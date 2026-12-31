@@ -39,7 +39,8 @@ export default defineLevel({
       {
         title: 'During the hit',
         text: 'Gravity and the table cancel, so the push is the net force. It rises and falls within a few hundredths of a second, and the puck speeds up the whole time.',
-        math: 'F = {dp}/{dt}',
+        sheet: ['netForce'],
+        math: 'dp = F dt',
         view: 'puck',
         values: SHOW,
         at: 0.2,
@@ -53,7 +54,8 @@ export default defineLevel({
       {
         title: 'Add up force times time',
         text: 'When the force keeps changing, add up thin slices. Slide the clock and watch the area fill in. Each slice adds a little momentum.',
-        math: 'J = ∫ F dt',
+        sheet: ['impulse'],
+        math: 'J ≈ ∑ F Δt',
         view: 'graph',
         values: SHOW,
         at: 0.3,
@@ -62,7 +64,8 @@ export default defineLevel({
       {
         title: 'Area is momentum',
         text: 'The puck started at rest, so the whole area becomes *mv*. Reaching 4 m/s with half a kilogram takes 2 N·s, however you deliver it.',
-        math: 'J = Δp = mv',
+        sheet: ['momentum'],
+        math: ['J = Δp = mv', 'J = 0.5(4) = 2  "N·s"'],
         view: 'whole',
         values: { peak: 100, last: 20, shape: 0 },
         at: 0.8,
@@ -70,7 +73,7 @@ export default defineLevel({
       {
         title: 'What the shape does',
         text: 'With the same peak and the same time, a triangle has half the area of a rectangle. A half sine has 2/π of it, about 64%.',
-        math: '∫_0^T F_0 sin{(πt/T)} dt = {2F_0 T}/π',
+        math: ['1/2 F_0 T  "for the triangle"', '∫_0^T F_0 sin{(πt/T)} dt = {2F_0 T}/π'],
         view: 'graph',
         values: { peak: 100, last: 40, shape: 1 },
         at: 1,

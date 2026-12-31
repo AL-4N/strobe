@@ -1,4 +1,6 @@
+import type { CourseId } from '../courses/types.ts';
 import { kinds, type Kind } from '../levels/forces.ts';
+import { printed } from '../levels/sheet.ts';
 import type { Ask, Step } from '../levels/types.ts';
 import { h, withSymbols } from './dom.ts';
 import { toMathML } from './math.ts';
@@ -17,7 +19,7 @@ interface Watch {
  * "Why it works", one step at a time. The scene moves in on whatever the step is
  * about. On wide screens the sheet sits beside the scene, on phones below it.
  */
-export function tour(steps: Step[], watch: Watch) {
+export function tour(steps: Step[], course: CourseId, watch: Watch) {
   let opener: HTMLElement | null = null;
   let index = 0;
   let slider: HTMLInputElement | undefined;
@@ -47,7 +49,8 @@ export function tour(steps: Step[], watch: Watch) {
       'div',
       { hidden: Boolean(step.ask) },
       h('p', {}, ...withSymbols(step.text)),
-      step.math && equation(step.math),
+      step.sheet && given(step.sheet.flatMap((id) => printed(id, course) ?? [])),
+      step.math && h('div', { class: 'work' }, ...[step.math].flat().map(equation)),
       step.scrub && scrubber(step.scrub),
     );
     const reveal = () => {
@@ -127,6 +130,11 @@ function question({ question, choices, right, because }: Ask, reveal: () => void
     }, ...withSymbols(choice)),
   );
   return h('div', { class: 'ask' }, h('p', {}, ...withSymbols(question)), h('div', { class: 'choices' }, ...buttons), reply);
+}
+
+/** The formulas a step starts from, the way the exam hands them out. */
+function given(formulas: string[]) {
+  return h('div', { class: 'given' }, h('p', {}, 'On your AP equation sheet'), ...formulas.map(equation));
 }
 
 function equation(source: string) {

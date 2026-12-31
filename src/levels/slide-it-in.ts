@@ -36,6 +36,7 @@ export default defineLevel({
       {
         title: 'Charges in the slab shift',
         text: 'The slab is an insulator, but its molecules turn to line up with the field. That leaves charge on its faces, which undoes part of the field inside.',
+        sheet: ['dielectric'],
         math: 'E = E_0/κ',
         view: 'plates',
         values: { kappa: 4, inside: 0.5, battery: 0 },
@@ -50,6 +51,7 @@ export default defineLevel({
       {
         title: 'Room for more charge',
         text: 'Weaker field for the same charge means the plates can hold more charge for each volt. A slab partway in acts like two capacitors side by side.',
+        sheet: ['plates', 'capacitorsBeside'],
         math: 'C = C_0 [1 + (κ - 1)s]',
         view: 'whole',
         values: SHOW,
@@ -59,6 +61,7 @@ export default defineLevel({
       {
         title: 'Battery off: energy drops',
         text: 'The charge can’t leave, so a bigger capacitance means less energy. The missing energy pulled the slab in.',
+        sheet: ['capacitance', 'capacitorEnergy'],
         math: 'U = Q^2/{2C}',
         view: 'whole',
         values: { kappa: 2, inside: 1, battery: 0 },

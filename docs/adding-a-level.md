@@ -34,6 +34,8 @@
 | `views` | Close-ups for the walkthrough, by name. |
 | `forces`, `trail`, `drag` | Optional: arrows for the extra layer, objects that leave strobe copies, and dragging in the scene. |
 | `runs` | Optional: how many runs keep their copies on screen. Leave it at 1 unless different settings take clearly different paths. |
+| `clear(state)` | Optional: false while a copy would sit inside something else, like the open spring in `spring-into-it.ts`. The trail starts once it's true. |
+| `line` | Optional: `false` for a level that draws its own path. The copies and dots stay. |
 
 Because the plan can give any moment, a run can be played, paused, dragged through by hand and tested without any extra work.
 
@@ -43,7 +45,9 @@ The first two levels, `two-ways-there` and `all-the-way-around`, came before thi
 
 `steps.default` is the algebra version. Add `'physics-c-mechanics'` or another course for its own version. Each step has:
 
-- `title`, `text` and an optional `math`, written like `T = 2π sqrt{m/k}`. `src/ui/math.ts` lists what it understands. In `text`, put asterisks around symbols.
+- `title` and `text`. Put asterisks around symbols in `text`.
+- `sheet`: the AP equation sheet formulas the step starts from, by name, such as `['springPeriod']`. `src/levels/sheet.ts` has them all, written the way each course's sheet prints them. A test fails if a formula isn't on the sheet of every course that shows the step.
+- `math`: what those turn into here, written like `T = 2π sqrt{m/k}`. Use a list for several lines of working. `src/ui/math.ts` lists what it understands.
 - `view`: which close-up to use. A view returns a `focus` (where the camera goes) and `forces` (the arrows to draw).
 - `at`: the moment to stop at, from 0 to 1, or the name of a mark.
 - `scrub`: a label for a slider that moves through the run.
@@ -52,7 +56,7 @@ The first two levels, `two-ways-there` and `all-the-way-around`, came before thi
 
 Start with the object on its own and the forces on it. Four or five steps is plenty, with one idea in each.
 
-In `math`, a derivative is `{dv}/{dt}`, and words go in quotes with two spaces on each side: `a - 2bt = 0  "so"  t = a/{2b}`.
+In `math`, a derivative is `{dv}/{dt}`, and words go in quotes with two spaces on each side: `a - 2bt = 0  "so"  t = a/{2b}`. A fraction takes in one thing on each side of the slash, so group longer ones: `t/{RC}`.
 
 ## One shot
 

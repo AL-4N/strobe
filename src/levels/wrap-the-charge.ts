@@ -54,7 +54,8 @@ export default defineLevel({
       {
         title: 'Count the field coming out',
         text: 'Flux is how much field passes out through a surface. Gauss’s law says the total depends only on the charge inside.',
-        math: '∮ E · dA = Q/ε_0',
+        sheet: ['flux', 'gauss'],
+        math: 'Φ_E = Q/ε_0',
         view: 'whole',
         values: SHOW,
         at: 1,
@@ -68,7 +69,7 @@ export default defineLevel({
       {
         title: 'A ball wants a sphere',
         text: 'Every point on the sphere is equally far from the charge, so the field is equally strong and heads straight out. The integral turns into plain multiplying.',
-        math: 'E (4πr^2) = Q/ε_0',
+        math: ['E (4πr^2) = Q/ε_0', 'E = Q/{4πε_0 r^2}'],
         view: 'spot',
         values: SHOW,
         at: 1,
@@ -76,7 +77,7 @@ export default defineLevel({
       {
         title: 'A line wants a cylinder',
         text: 'The field points straight away from the line. It runs along the flat ends without going through them, so only the curved side counts.',
-        math: 'E (2πrL) = {λL}/ε_0',
+        math: ['E (2πrL) = {λL}/ε_0', 'E = λ/{2πε_0 r}'],
         view: 'whole',
         values: { charge: 1, surface: 1, size: 1 },
         at: 1,
@@ -84,7 +85,7 @@ export default defineLevel({
       {
         title: 'A sheet wants a box',
         text: 'The field heads straight out on both sides. It passes through two faces and slides along the other four. The size of the box cancels, so the field doesn’t fade with distance.',
-        math: '2EA = {σA}/ε_0',
+        math: ['2EA = {σA}/ε_0', 'E = σ/{2ε_0}'],
         view: 'whole',
         values: { charge: 2, surface: 2, size: 1 },
         at: 1,
@@ -92,6 +93,7 @@ export default defineLevel({
       {
         title: 'The wrong wrapping isn’t false',
         text: 'Put a box around a ball and the total flux is still *Q/ε₀*. But the field is strong at the middle of a face and weak near the corners, so you’d have to integrate to use it.',
+        math: '∮ E · dA = Q/ε_0 ≠ EA',
         view: 'whole',
         values: { charge: 0, surface: 2, size: 1 },
         at: 1,

@@ -48,7 +48,8 @@ export default defineLevel({
       {
         title: 'Light arrives in packets',
         text: 'Light comes as photons. Each one carries a set amount of energy that depends only on its color. Shorter waves carry more.',
-        math: 'E = hf = {hc}/λ',
+        sheet: ['photon', 'lightWave'],
+        math: 'E = {hc}/λ',
         view: 'beam',
         values: SHOW,
         at: 0.6,
@@ -62,7 +63,7 @@ export default defineLevel({
       {
         title: 'One photon, one electron',
         text: 'A photon gives all its energy to a single electron. Getting out of sodium costs 2.3 eV. Below that the electron stays put.',
-        math: 'hf > φ',
+        math: ['hf > φ', 'φ = 2.3  "eV"'],
         view: 'plate',
         values: SHOW,
         at: 0.6,
@@ -70,7 +71,8 @@ export default defineLevel({
       {
         title: 'The change is speed',
         text: 'Whatever is left after paying to get out becomes the electron’s motion. A bluer lamp gives faster electrons.',
-        math: 'K = hf - φ',
+        sheet: ['photoelectric'],
+        math: 'K = {hc}/λ - φ',
         view: 'graph',
         values: SHOW,
         at: 1,
@@ -78,6 +80,7 @@ export default defineLevel({
       {
         title: 'Brighter means more, not faster',
         text: 'Now the lamp is at full. More photons land each second, so more electrons leave, but each one goes exactly as fast as before.',
+        math: '"photons per second"  = P/{hf}',
         view: 'beam',
         values: { ...SHOW, brightness: 10 },
         at: 0.8,

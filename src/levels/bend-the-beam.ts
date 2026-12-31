@@ -61,7 +61,8 @@ export default defineLevel({
       {
         title: 'The rule for how much',
         text: 'The index says how many times slower light is in the liquid than in empty space. Index times sine is the same on both sides. For air, *n* is 1.',
-        math: 'n_1 sin θ_1 = n_2 sin θ_2',
+        sheet: ['snell'],
+        math: 'n sin θ_1 = sin θ_2',
         view: 'whole',
         values: SHOW,
         at: 1,
@@ -69,7 +70,7 @@ export default defineLevel({
       {
         title: 'The last angle that gets out',
         text: 'Aim lower and the beam in the air drops toward the surface, until it skims along it at 90°. That happens at the critical angle. For water it’s just under 49°.',
-        math: 'sin θ_c = n_2/n_1',
+        math: ['n_1 sin θ_c = n_2 sin 90°', 'sin θ_c = n_2/n_1'],
         view: 'spot',
         values: { angle: 48, index: 1.33 },
         at: 1,
@@ -77,6 +78,7 @@ export default defineLevel({
       {
         title: 'Past it, nothing gets out',
         text: 'One more degree and the rule would need a sine bigger than 1, which doesn’t exist. All the light bounces back, brighter than off any mirror.',
+        math: 'n sin θ_1 > 1',
         view: 'whole',
         values: { angle: 49, index: 1.33 },
         at: 1,
@@ -84,7 +86,8 @@ export default defineLevel({
       {
         title: 'Slower light is easier to trap',
         text: 'A bigger index means a smaller critical angle. At 45°, water leaks but glass, at 1.5, traps everything. That’s how light stays inside an optical fiber.',
-        math: 'n = c/v',
+        sheet: ['index'],
+        math: 'sin θ_c = 1/1.5  "so"  θ_c = 42°',
         view: 'whole',
         values: { angle: 45, index: 1.5 },
         at: 1,

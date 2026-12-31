@@ -41,7 +41,8 @@ export default defineLevel({
       {
         title: 'Voltage is like height',
         text: 'The rail is level in real life. Its drawn height is the voltage at each spot. The field points down the slope, and a steeper slope is a stronger field.',
-        math: 'E_x = -{dV}/{dx}',
+        sheet: ['voltageSlope'],
+        math: 'E_x = -{ΔV}/{Δx}',
         view: 'whole',
         values: SHOW,
         at: 0,
@@ -55,6 +56,7 @@ export default defineLevel({
       {
         title: 'The push on the bead',
         text: 'The slope is straight, so the field and the force are steady along each half. Gravity and the rail’s push cancel, since the real rail is level.',
+        sheet: ['field'],
         math: 'F = qE',
         view: 'bead',
         values: SHOW,
@@ -64,6 +66,7 @@ export default defineLevel({
       {
         title: 'Voltage drop becomes speed',
         text: 'Each coulomb gives up one joule for every volt it drops. Only the two ends matter, not the slope in between.',
+        sheet: ['chargeEnergy'],
         math: '1/2 mv^2 = q(V_1 - V_2)',
         view: 'gate',
         values: { start: 1000, gate: 0, charge: 2 },
@@ -72,7 +75,8 @@ export default defineLevel({
       {
         title: 'Uphill for a negative charge',
         text: 'A negative bead loses energy by going to higher voltage. For it, this whole picture is upside down, and up is the easy way.',
-        math: 'ΔU = q ΔV',
+        sheet: ['chargeEnergy'],
+        math: 'q < 0,  ΔV > 0  "so"  ΔU < 0',
         view: 'whole',
         values: { start: 0, gate: 800, charge: -2 },
         at: 0.75,
@@ -81,6 +85,7 @@ export default defineLevel({
       {
         title: 'The ring in the middle',
         text: 'The middle ring is stuck at 300 V. A positive bead that starts below that sees a hill in front of it, and it can’t start climbing from rest.',
+        math: 'ΔU = q(300 - V_1) > 0',
         view: 'bead',
         values: { start: 200, gate: 0, charge: 2 },
         at: 0,

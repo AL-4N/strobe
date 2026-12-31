@@ -32,7 +32,8 @@ export default defineLevel({
       {
         title: 'A weight and its lever arm',
         text: 'Each weight tries to turn the beam. Its turning effect, the torque, is its pull times how far out it hangs.',
-        math: 'τ = rF',
+        sheet: ['torque'],
+        math: 'τ_1 = r_1 m_1 g',
         view: 'red',
         values: SHOW,
         ask: {
@@ -45,25 +46,31 @@ export default defineLevel({
       {
         title: 'The other side turns the other way',
         text: 'The blue weight pulls down harder, but from closer in. It turns the beam clockwise, exactly as hard as red turns it the other way.',
+        sheet: ['angularNewton'],
+        math: '∑ τ = r_1 m_1 g - r_2 m_2 g = 0',
         view: 'blue',
         values: SHOW,
       },
       {
         title: 'Balanced means the torques cancel',
         text: '3 kg at 0.8 m and 4 kg at 0.6 m both make 2.4 when you multiply. Gravity is on both sides, so *g* cancels.',
-        math: 'm_1 r_1 = m_2 r_2',
+        math: ['m_1 r_1 = m_2 r_2', '3(0.8) = 4(0.6) = 2.4'],
         view: 'beam',
         values: SHOW,
       },
       {
         title: 'What the hook feels',
         text: 'The pull at the middle holds up everything, so it matches the total weight. It makes no torque, because its lever arm is zero.',
+        sheet: ['newton'],
+        math: ['∑ F = F - m_"total" g = 0', 'τ = (0) F = 0'],
         view: 'hook',
         values: SHOW,
       },
       {
         title: 'When they don’t cancel',
         text: 'Move the blue weight in and its torque shrinks. The leftover torque tips the beam toward red.',
+        sheet: ['angularNewton'],
+        math: 'α = {r_1 m_1 g - r_2 m_2 g}/I',
         view: 'beam',
         values: { mass: 4, distance: 0.3 },
         at: 1,

@@ -43,6 +43,7 @@ export default defineLevel({
       {
         title: 'Moving metal makes a voltage',
         text: 'The rod is full of charge that can move. Pull the rod through the field and that charge gets pushed along it, up toward the top rail.',
+        sheet: ['magnetForce'],
         view: 'rod',
         values: SHOW,
         at: 0.4,
@@ -56,7 +57,8 @@ export default defineLevel({
       {
         title: 'Count the crosses',
         text: 'As the rod moves, the loop grows and takes in more field. The faster the flux through the loop changes, the bigger the voltage.',
-        math: 'ε = {ΔΦ}/{Δt} = BLv',
+        sheet: ['magneticFlux', 'faraday', 'movingRod'],
+        math: 'ℰ = {BLΔx}/{Δt} = BLv',
         view: 'whole',
         values: SHOW,
         at: 0.3,
@@ -65,7 +67,8 @@ export default defineLevel({
       {
         title: 'What the lamp gets',
         text: 'That voltage drives a current around the loop, and the current heats the lamp. Twice the speed gives twice the voltage and four times the power.',
-        math: 'P = ε^2/R',
+        sheet: ['ohm', 'electricPower'],
+        math: 'P = ℰ^2/R',
         view: 'lamp',
         values: SHOW,
         at: 0.5,
@@ -73,7 +76,8 @@ export default defineLevel({
       {
         title: 'The rod pulls back',
         text: 'Now the rod carries a current, so the field pushes on it too, and always against the motion. That’s Lenz’s law: the current fights the change that made it.',
-        math: 'F = BIL',
+        sheet: ['wireForce'],
+        math: 'F = BIL = {B^2 L^2 v}/R',
         view: 'rod',
         values: SHOW,
         at: 0.6,

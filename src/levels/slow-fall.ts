@@ -43,7 +43,8 @@ export default defineLevel({
       {
         title: 'The pipe sees a changing field',
         text: 'As the magnet falls, the flux through each ring of pipe below it grows, and the flux through each ring above it shrinks. Changing flux drives a current around the ring.',
-        math: '|ε| = {dΦ}/{dt}',
+        sheet: ['magneticFlux'],
+        math: 'abs{ℰ} = abs{{dΦ_B}/{dt}}',
         view: 'magnet',
         values: SHOW,
         at: 0.45,
@@ -57,7 +58,8 @@ export default defineLevel({
       {
         title: 'The currents fight the change',
         text: 'The ring below becomes a magnet that pushes up. The ring above becomes one that pulls up. Both are against the motion. That is Lenz’s law, and it’s what the minus sign means.',
-        math: 'ε = -{dΦ}/{dt}',
+        sheet: ['faraday'],
+        math: 'I = ℰ/R',
         view: 'magnet',
         values: SHOW,
         at: 0.6,
@@ -83,6 +85,7 @@ export default defineLevel({
       {
         title: 'Where the energy goes',
         text: 'The magnet loses height without gaining speed. The energy goes into the currents and warms the pipe a little.',
+        sheet: ['electricPower'],
         math: 'mgv = I^2 R',
         view: 'both',
         values: SHOW,

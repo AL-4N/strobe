@@ -36,6 +36,8 @@ export default defineLevel({
       {
         title: 'Three forces, and they cancel',
         text: 'Gravity pulls straight down. The ramp pushes square to its surface. Friction runs up the slope, because down the slope is where the block wants to go.',
+        sheet: ['newton'],
+        math: '∑ F = 0',
         view: 'block',
         values: { ...SHOW, angle: 15 },
         ask: {
@@ -48,13 +50,15 @@ export default defineLevel({
       {
         title: 'Split gravity along the slope',
         text: 'One part of gravity presses the block into the ramp. The other part pulls it down the slope. Tilt the ramp and the second part grows.',
+        math: ['F_∥ = mg sin θ', 'F_⊥ = mg cos θ'],
         view: 'split',
         values: { ...SHOW, angle: 15 },
       },
       {
         title: 'Friction gives only what’s needed',
         text: 'At 26° gravity pulls harder along the slope, and friction has grown to match. It’s now almost at the most it can do.',
-        math: 'f ≤ μ_s F_N',
+        sheet: ['friction'],
+        math: 'F_f = mg sin θ ≤ μ_s mg cos θ',
         view: 'block',
         values: SHOW,
       },

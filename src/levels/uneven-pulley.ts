@@ -38,6 +38,7 @@ export default defineLevel({
       {
         title: 'The falling weight',
         text: 'The rope pulls up on it, but with less than its weight. The leftover pull downward is what makes it speed up.',
+        sheet: ['newton'],
         math: 'm_1 g - T = m_1 a',
         view: 'left',
         values: SHOW,
@@ -60,6 +61,7 @@ export default defineLevel({
       {
         title: 'Treat them as one object',
         text: 'Add the two equations and the rope’s pull cancels. Only the difference in weight drives the motion, but all of the mass has to move.',
+        sheet: ['newton'],
         math: 'a = {(m_1 - m_2) g}/{m_1 + m_2}',
         view: 'both',
         values: SHOW,
@@ -69,7 +71,8 @@ export default defineLevel({
       {
         title: 'From acceleration to the beat',
         text: 'The left weight falls 1.6 m from rest. To take 2 s it needs *a* = 0.8 m/s². To take 1 s it needs four times as much.',
-        math: 'h = 1/2 at^2',
+        sheet: ['position'],
+        math: 'h = 1/2 at^2  "so"  a = {2h}/t^2',
         view: 'clock',
         values: SHOW,
         at: 1,
@@ -78,6 +81,7 @@ export default defineLevel({
       {
         title: 'Only the ratio matters',
         text: 'Double both weights and the difference doubles, but so does the total. The acceleration stays put. That’s how to land on the same beat with a heavier pair.',
+        math: 'a = {m_1/m_2 - 1}/{m_1/m_2 + 1} g',
         view: 'both',
         values: { left: 4, right: 3.4 },
         at: 0.5,

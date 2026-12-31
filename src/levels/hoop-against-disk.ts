@@ -56,6 +56,8 @@ export default defineLevel({
       {
         title: 'Three forces on the hoop',
         text: 'Gravity acts at the center and the ramp pushes back. Friction acts at the rim, up the slope. It’s the only force that can turn the hoop, because the other two aim straight through the center.',
+        sheet: ['torque', 'angularNewton'],
+        math: 'rF_f = Iα',
         view: 'wheel',
         values: SHOW,
         at: 0.3,
@@ -69,6 +71,7 @@ export default defineLevel({
       {
         title: 'Energy has two jobs',
         text: 'The height each shape loses becomes motion, but some of it goes into spinning. What goes into spin isn’t there to move the shape along.',
+        sheet: ['height', 'kinetic', 'spinEnergy'],
         math: 'mgh = 1/2 mv^2 + 1/2 Iω^2',
         view: 'race',
         values: SHOW,
@@ -78,7 +81,8 @@ export default defineLevel({
       {
         title: 'Rolling ties the two together',
         text: 'With no slipping, *v = rω*. Write the inertia as *βmr²* and both the mass and the radius cancel. Only the shape number *β* is left: 2/5 for a ball, 1/2 for a disk, 1 for a hoop.',
-        math: 'a = {g sin θ}/{1 + β}',
+        sheet: ['rolling'],
+        math: ['v = rω,  I = βmr^2', 'a = {g sin θ}/{1 + β}'],
         view: 'wheel',
         values: { front: 1, size: 0.4, back: 1 },
         at: 0.3,
@@ -86,6 +90,7 @@ export default defineLevel({
       {
         title: 'Size doesn’t matter',
         text: 'A big disk and a small one tie. The small one spins faster, but the energy splits the same way.',
+        math: 'v = sqrt{{2gh}/{1 + β}}',
         view: 'race',
         values: { front: 1, size: 0.15, back: 1 },
         at: 1,

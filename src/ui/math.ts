@@ -2,7 +2,9 @@
  * Turns short equation text into MathML, so levels can write `v^2/r = g tan θ`.
  *
  * `a/b` makes a fraction, `{...}` groups, `_` and `^` make sub- and superscripts,
- * `sqrt{...}` a root, and "quotes" plain words. Letters are symbols, one each.
+ * `sqrt{...}` a root, `vec{...}` an arrow on top, `hat{...}` a hat, `abs{...}` and
+ * `par{...}` bars and brackets as tall as what's inside, and "quotes" plain words.
+ * Letters are symbols, one each.
  * Two spaces in a row leave a gap, which plain words need on both sides.
  */
 export function toMathML(source: string): string {
@@ -53,6 +55,15 @@ export function toMathML(source: string): string {
       take(5);
       return `<msqrt>${row('}')}</msqrt>`;
     }
+    const wrap = /^(vec|hat|abs|par)\{/.exec(rest)?.[1] as keyof typeof wraps | undefined;
+    if (wrap) {
+      take(4);
+      return wraps[wrap](row('}'));
+    }
+    if (rest[0] === '°') {
+      take(1);
+      return '<mi>°</mi>';
+    }
     const words = /^"([^"]*)"/.exec(rest);
     if (words) {
       take(words[0].length);
@@ -73,6 +84,11 @@ export function toMathML(source: string): string {
       take(letter[0].length);
       return `<mi>${letter[0]}</mi>`;
     }
+    // A minus with nothing to take away from belongs to what follows it.
+    if (rest[0] === '-' && /(?:^|[=<>≤≥≈≠∝({,|])\s*$/.test(source.slice(0, i))) {
+      take(1);
+      return '<mo form="prefix">−</mo>';
+    }
     take(1);
     if ('()|[]'.includes(rest[0]!)) return `<mo stretchy="false">${rest[0]}</mo>`;
     return `<mo>${safe(rest[0] === '-' ? '−' : rest[0]!)}</mo>`;
@@ -80,5 +96,10 @@ export function toMathML(source: string): string {
 
   return row();
 }
+
+const over = (mark: string) => (inside: string) => `<mover accent="true"><mrow>${inside}</mrow><mo stretchy="false">${mark}</mo></mover>`;
+const between = (open: string, close: string) => (inside: string) =>
+  `<mrow><mo fence="true" stretchy="true" lspace="0" rspace="0">${open}</mo>${inside}<mo fence="true" stretchy="true" lspace="0" rspace="0">${close}</mo></mrow>`;
+const wraps = { vec: over('→'), hat: over('^'), abs: between('|', '|'), par: between('(', ')') };
 
 const safe = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

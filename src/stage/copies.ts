@@ -39,31 +39,38 @@ export function overlaps(a: Pose, b: Pose) {
   });
 }
 
-/** One copy to leave behind: which object, when in the run, and where. */
-export interface Copy {
+/** One flash of the strobe on one object: when in the run, and where. */
+export interface Flash {
   t: number;
   object: number;
   pose: Pose;
+  /** Whether it leaves a whole copy. Where there's no room for one, it leaves a dot. */
+  copy: boolean;
 }
 
 /**
- * Chooses which moments of a run leave a copy. The time between flashes is always
+ * Chooses which moments of a run leave a mark. The time between flashes is always
  * equal, because the spacing is the physics. Slow or large objects get a longer
- * time, a whole number of `every`, so their copies don't melt into one shape.
+ * time between copies, a whole number of `every`, so they don't melt into one
+ * shape. The flashes in between leave dots, unless those would melt too.
  *
  * Where no time is long enough, such as an object turning back over its own path,
- * the copies that would sit on top of others are left out.
+ * a dot takes the place of any copy that would sit on top of another. The first
+ * copy waits until it's `clear` of anything still moving through that spot.
  */
-export function pickCopies(posesAt: (t: number) => (Pose | undefined)[], end: Pose[], time: number, every: number): Copy[] {
+export function pickFlashes(posesAt: (t: number) => (Pose | undefined)[], end: Pose[], time: number, every: number, dot = 0, clear: (t: number) => boolean = () => true): Flash[] {
   const ticks = Math.floor(time / every + 1e-6);
   const poses = Array.from({ length: ticks + 1 }, (_, tick) => posesAt(tick * every));
   // The object itself marks the end of the run, so nothing else goes there.
   const atEnd = poses.map((row) => row.map((pose) => pose && end.some((last) => overlaps(last, pose))));
 
+  const isClear = poses.map((_, tick) => clear(tick * every));
+  const first = Math.max(0, isClear.indexOf(true));
+
   let best = { skip: 1, merged: Infinity };
   for (let skip = 1; skip <= Math.max(1, Math.min(12, ticks / 2)) && best.merged > 0; skip++) {
     let merged = 0;
-    for (let tick = skip; tick <= ticks; tick += skip) {
+    for (let tick = first + skip; tick <= ticks; tick += skip) {
       poses[tick]!.forEach((pose, object) => {
         const before = poses[tick - skip]![object];
         if (!pose || !before || atEnd[tick]![object]) return;
@@ -74,12 +81,32 @@ export function pickCopies(posesAt: (t: number) => (Pose | undefined)[], end: Po
     if (merged < best.merged) best = { skip, merged };
   }
 
-  const copies: Copy[] = [];
-  for (let tick = 0; tick <= ticks; tick += best.skip) {
+  const beat = dotBeat(poses, best.skip, dot);
+  const flashes: Flash[] = [];
+  for (let tick = first % beat; tick <= ticks; tick += beat) {
     poses[tick]!.forEach((pose, object) => {
-      if (!pose || atEnd[tick]![object] || copies.some((copy) => copy.t !== tick * every && overlaps(copy.pose, pose))) return;
-      copies.push({ t: tick * every, object, pose });
+      if (!pose) return;
+      const t = tick * every;
+      const copy = tick >= first && (tick - first) % best.skip === 0 && isClear[tick]! && !atEnd[tick]![object] && !flashes.some((flash) => flash.copy && flash.t !== t && overlaps(flash.pose, pose));
+      flashes.push({ t, object, pose, copy });
     });
   }
-  return copies;
+  return flashes;
+}
+
+/** The shortest time between dots, in ticks, that fits evenly between copies and leaves most dots clear of each other. */
+function dotBeat(poses: (Pose | undefined)[][], skip: number, dot: number) {
+  for (let beat = 1; beat < skip; beat++) {
+    if (skip % beat) continue;
+    const gaps: number[] = [];
+    for (let tick = beat; tick < poses.length; tick += beat) {
+      poses[tick]!.forEach((pose, object) => {
+        const before = poses[tick - beat]![object];
+        if (pose && before) gaps.push(pose.center.distanceTo(before.center));
+      });
+    }
+    gaps.sort((a, b) => a - b);
+    if (gaps.length && gaps[Math.floor(gaps.length / 3)]! > dot * 3) return beat;
+  }
+  return skip;
 }

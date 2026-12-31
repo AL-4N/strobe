@@ -3,8 +3,10 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { overlaps, poseOf, type Pose } from '../stage/copies.ts';
 import type { Stage } from '../stage/stage.ts';
 import { toMathML } from '../ui/math.ts';
+import { courses } from '../courses/index.ts';
 import { levels } from './catalogue.ts';
 import type { PlannedLevel } from './kit.ts';
+import { printed, sheet } from './sheet.ts';
 import type { Cue, Level, Look, Result, Step, Values } from './types.ts';
 
 /** Props paint labels on canvases. There's no page here, so give them one that ignores everything. */
@@ -55,6 +57,32 @@ function copiesIn(props: THREE.Group) {
 }
 
 const finite = ({ focus, forces }: Look) => [focus.left, focus.right, focus.bottom, focus.top, ...forces.flatMap(({ x, y, by }) => [x, y, ...by])].every(Number.isFinite);
+
+/** Equations that would come out wrong on screen. */
+function neat(math: string) {
+  expect(toMathML(math)).not.toContain('undefined');
+  // Roots are written sqrt{...}, a derivative as {dv}/{dt}, and whole words need room around them.
+  // A fraction takes in only the one thing on each side of the slash, so `t/RC` would leave the C outside.
+  const plain = math.replace(/_"[^"]*"/g, '');
+  expect(plain).not.toMatch(/√|d\p{L}\/d\p{L}|\/\p{L}\p{L}|[^ ] ?"[^"]{2,}"|"[^"]{2,}" ?[^ ]/u);
+  expect((math.match(/\{/g) ?? []).length, math).toBe((math.match(/\}/g) ?? []).length);
+}
+
+it('prints the equation sheets neatly', () => {
+  for (const formula of Object.values(sheet)) for (const math of Object.values(formula)) neat(math);
+});
+
+it('only says a formula is on the sheet where it is', async () => {
+  for (const { id, units } of courses) {
+    for (const entry of units.flatMap(({ levels }) => levels)) {
+      if (!entry.playable) continue;
+      const { steps } = await entry.load();
+      const shown = (steps[id] ?? steps.default).flatMap((step) => step.sheet ?? []);
+      expect(shown.length, `${id}/${entry.id} starts from the sheet somewhere`).toBeGreaterThan(0);
+      for (const name of shown) expect(printed(name, id), `${name} on the ${id} sheet, used in ${entry.id}`).toBeDefined();
+    }
+  }
+});
 
 describe.each(Object.values(levels).map((entry) => [entry.id, entry] as const))('%s', (_, entry) => {
   let level: Level;
@@ -142,12 +170,7 @@ describe.each(Object.values(levels).map((entry) => [entry.id, entry] as const))(
           expect(look.focus.top).toBeGreaterThan(look.focus.bottom);
           arrows += look.forces.length;
         }
-        if (step.math) {
-          expect(toMathML(step.math)).not.toContain('undefined');
-          // Roots are written sqrt{...}, a derivative as {dv}/{dt}, and whole words need room around them.
-          const plain = step.math.replace(/_"[^"]*"/g, '');
-          expect(plain).not.toMatch(/√|d\p{L}\/d\p{L}|[^ ] ?"[^"]{2,}"|"[^"]{2,}" ?[^ ]/u);
-        }
+        for (const math of [step.math ?? []].flat()) neat(math);
         expect((step.text.match(/\*/g) ?? []).length % 2, `paired asterisks in "${step.title}"`).toBe(0);
         if (step.ask) expect(step.ask.choices[step.ask.right]).toBeDefined();
       }

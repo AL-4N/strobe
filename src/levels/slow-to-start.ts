@@ -36,7 +36,8 @@ export default defineLevel({
       {
         title: 'The coil pushes back',
         text: 'A rising current makes a growing magnetic field, and the coil sits in its own field. The changing flux makes a voltage that fights the change.',
-        math: 'ε = -L {dI}/{dt}',
+        sheet: ['inductor'],
+        math: 'I = 0  "at"  t = 0',
         view: 'coil',
         values: SHOW,
         at: 0.12,
@@ -50,6 +51,7 @@ export default defineLevel({
       {
         title: 'Go once around the loop',
         text: 'The battery’s 12 V is shared between the resistor and the coil. At first the coil takes all of it. As the current grows, the resistor takes more.',
+        sheet: ['ohm'],
         math: 'V - IR - L {dI}/{dt} = 0',
         view: 'circuit',
         values: SHOW,
@@ -59,7 +61,7 @@ export default defineLevel({
       {
         title: 'Solve for the current',
         text: 'Separate the variables and integrate from zero current. It climbs quickly, then levels off at *V*/*R*, as if the coil were plain wire.',
-        math: 'I = V/R (1 - e^{-{Rt}/L})',
+        math: ['∫ {dI}/{V - IR} = ∫ {dt}/L', 'I = V/R (1 - e^{-{Rt}/L})'],
         view: 'graph',
         values: SHOW,
         at: 1,
@@ -67,7 +69,8 @@ export default defineLevel({
       {
         title: 'The clock is L over R',
         text: 'A bigger coil is more stubborn. A bigger resistor means there’s less current to build up, so it gets there sooner. Henries over ohms comes out in seconds.',
-        math: 'τ = L/R',
+        sheet: ['coilTime'],
+        math: 'I(τ) = 0.63 V/R',
         view: 'graph',
         values: { coil: 4.95, resistance: 4 },
         at: 'lit',
@@ -75,7 +78,8 @@ export default defineLevel({
       {
         title: 'Energy in the field',
         text: 'The work done against the coil isn’t lost. It’s stored in the magnetic field, and it all comes back out if the current stops.',
-        math: 'U = 1/2 L I^2',
+        sheet: ['coilEnergy'],
+        math: 'U = ∫ LI dI = 1/2 LI^2',
         view: 'coil',
         values: SHOW,
         at: 1,

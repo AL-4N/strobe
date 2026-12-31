@@ -37,6 +37,7 @@ export default defineLevel({
       {
         title: 'Only two forces',
         text: 'With no friction there’s just gravity and the push from the track. The track pushes square to its surface, so tilting it tips that push toward the middle of the circle.',
+        sheet: ['newton'],
         view: 'car',
         values: SHOW,
         ask: {
@@ -49,12 +50,14 @@ export default defineLevel({
       {
         title: 'Up cancels, in is left over',
         text: 'The upward part of the track’s push holds the car against gravity. The inward part has nothing to cancel it. That’s the net force, and it points at the center.',
+        math: 'F_N cos θ = mg',
         view: 'net',
         values: SHOW,
       },
       {
         title: 'The turn needs an exact amount',
         text: 'Going round a circle of radius *r* takes a net force of *mv²/r*, no more and no less. Too little bank and the car drifts up and out. Too much and it slides down.',
+        sheet: ['centripetal'],
         math: 'F_N sin θ = {mv^2}/r',
         view: 'ring',
         values: SHOW,
@@ -64,7 +67,7 @@ export default defineLevel({
       {
         title: 'Bank for the speed',
         text: 'Divide by *F cos θ = mg* and the mass drops out. Every speed has one matching bank, and a faster car needs a steeper one.',
-        math: 'tan θ = v^2/{gr}',
+        math: ['tan θ = v^2/{gr}', 'v = sqrt{gr tan θ}'],
         view: 'net',
         values: { bank: 34, speed: 4 },
       },

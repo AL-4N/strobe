@@ -46,7 +46,8 @@ export default defineLevel({
       {
         title: 'The slope is the force',
         text: 'Read the curve as potential energy. The force along *x* is minus its slope: steep curve, strong push, always downhill.',
-        math: 'F_x = -{dU}/{dx}',
+        sheet: ['potentialSlope'],
+        math: '{dU}/{dx} = 0  "so"  F_x = 0',
         view: 'bead',
         values: SHOW,
         at: 'climb',
@@ -60,6 +61,7 @@ export default defineLevel({
       {
         title: 'The gap is the motion',
         text: 'With no friction, total energy is a level line. From the ground up to the curve is potential energy. From the curve up to the line is kinetic.',
+        sheet: ['kinetic'],
         math: 'E = K + U(x)',
         view: 'whole',
         values: SHOW,

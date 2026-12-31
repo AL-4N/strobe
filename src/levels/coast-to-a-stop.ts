@@ -40,7 +40,8 @@ export default defineLevel({
       {
         title: 'Nothing touches it, yet it slows',
         text: 'The moving rod makes a voltage *BLv*. That drives a current around the loop, and the field pushes back on the current.',
-        math: 'I = {BLv}/R',
+        sheet: ['faraday'],
+        math: ['abs{ℰ} = BL {dx}/{dt} = BLv', 'I = {BLv}/R'],
         view: 'rod',
         values: SHOW,
         at: 0.08,
@@ -54,6 +55,7 @@ export default defineLevel({
       {
         title: 'The push fades with the speed',
         text: 'Put the current into *F* = *BIL* and the force comes out proportional to the speed. As the rod slows, the brake gets weaker.',
+        sheet: ['wireForce'],
         math: 'F = -{B^2 L^2}/R v',
         view: 'rod',
         values: SHOW,
@@ -63,7 +65,7 @@ export default defineLevel({
       {
         title: 'Solve for the speed',
         text: 'Newton’s second law gives a rate of change that’s proportional to what’s left. That always means an exponential.',
-        math: 'v = v_0 e^{-t/τ}',
+        math: ['m {dv}/{dt} = -{B^2 L^2}/R v', 'v = v_0 e^{-t/τ},  τ = {mR}/{B^2 L^2}'],
         view: 'graph',
         values: SHOW,
         at: 0.5,

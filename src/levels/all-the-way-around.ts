@@ -8,6 +8,7 @@ import { Arrows } from '../stage/arrows.ts';
 import { BRASS, flash, INK, metal, paint, post, prop, ruler, sweep, wood, type Frame } from '../stage/props.ts';
 import { sledWithRider } from '../stage/sled.ts';
 import type { Stage } from '../stage/stage.ts';
+import { poseOf } from '../stage/copies.ts';
 import { Strobe } from '../stage/strobe.ts';
 import { arrow } from './forces.ts';
 import { around, record } from './kit.ts';
@@ -62,6 +63,8 @@ const EXACT = { height: 2.55, mass: 1 };
 const ON_RAMP: Step = {
   title: 'Two forces on the ramp',
   text: 'Gravity pulls straight down. The track pushes square to its surface, so it can steer the sled but never speed it up or slow it down.',
+  sheet: ['work'],
+  math: 'W_"track" = 0',
   view: 'sled',
   values: EXACT,
   at: 0.2,
@@ -75,6 +78,7 @@ const ON_RAMP: Step = {
 const BOTTOM: Step = {
   title: 'Pinned at the bottom',
   text: 'Entering the loop, the track pushes up with about six times the sled’s weight. It has to beat gravity and also bend the sled’s path upward.',
+  sheet: ['centripetal'],
   math: 'F_N - mg = {mv^2}/R',
   view: 'sled',
   values: EXACT,
@@ -83,6 +87,8 @@ const BOTTOM: Step = {
 const AROUND: Step = {
   title: 'The push fades on the way up',
   text: 'Slide the sled around the loop. As it climbs it slows down, and the track has to push less and less.',
+  sheet: ['height', 'kinetic'],
+  math: '1/2 mv^2 = mg(h - y)',
   view: 'loop',
   values: EXACT,
   at: 0.556,
@@ -91,7 +97,7 @@ const AROUND: Step = {
 const AT_TOP: Step = {
   title: 'Barely touching at the top',
   text: 'Here the track’s push is almost nothing. Gravity alone bends the path into the circle. Any slower and gravity would bend it too much, and the sled would drop away.',
-  math: 'mg = {mv^2}/R',
+  math: 'mg = {mv^2}/R  "so"  v^2 = gR',
   view: 'sled',
   values: EXACT,
   at: 0.703,
@@ -99,7 +105,7 @@ const AT_TOP: Step = {
 const HEIGHT: Step = {
   title: 'Paying for that speed',
   text: 'The loop is *2R* tall, but letting go from *2R* leaves no speed at the top. The extra half *R* pays for it. Mass is in every term, so it cancels.',
-  math: 'mgh = mg(2R) + 1/2 mgR',
+  math: ['mgh = mg(2R) + 1/2 mgR', 'h = 5/2 R'],
   view: 'all',
   values: EXACT,
   at: 0,
@@ -108,6 +114,7 @@ const HEIGHT: Step = {
 const SMALLEST: Step = {
   title: 'The push at every angle',
   text: 'Along the track only gravity’s tangential part does work, so *v dv = −g dy* and energy gives the speed anywhere. Measure *θ* from the bottom and the push depends on position alone.',
+  sheet: ['height', 'kinetic'],
   math: 'F_N(θ) = mg({2h}/R - 2 + 3 cos θ)',
   view: 'loop',
   values: EXACT,
@@ -117,7 +124,7 @@ const SMALLEST: Step = {
 const LETS_GO: Step = {
   title: 'Where the track lets go',
   text: 'The push is smallest at *θ = 180°*. Setting it to zero there gives the lowest height that works. For a lower release, solve *F = 0* for *θ* and you have the exact spot where the sled comes off.',
-  math: 'h = 5/2 R',
+  math: ['F_N(180°) = mg({2h}/R - 5) = 0', 'h = 5/2 R'],
   view: 'sled',
   values: EXACT,
   at: 0.703,
@@ -219,7 +226,7 @@ class Scene implements LevelScene {
 
     this.sled = sledWithRider();
     this.world.add(this.sled);
-    this.strobe = new Strobe(this.world, this.sled, stage.paper, 1);
+    this.strobe = new Strobe(this.world, this.sled, stage.paper, { keep: 1 });
     this.pushes = new Arrows(this.world, INK, 121, 0.03);
     this.overlay(false);
     this.rest();
@@ -234,7 +241,7 @@ class Scene implements LevelScene {
     this.rest();
     this.pushes.clear();
     this.strobe.begin();
-    this.strobe.expose(this.sled);
+    this.strobe.expose(this.sled, 0);
     this.phase = 'sliding';
     this.hear({ at: 0, play: 'scrape', loud: 0.5, last: 2.4 });
     this.time = this.shots = this.settling = 0;
@@ -264,6 +271,10 @@ class Scene implements LevelScene {
 
   bounds() {
     return { left: START_X - 1.1, right: 4.2, bottom: -0.72, top: TOP + FLOOR_GAP + 0.25 };
+  }
+
+  beat() {
+    return `${EXPOSURE} s`;
   }
 
   overlay(on: boolean) {
@@ -311,6 +322,12 @@ class Scene implements LevelScene {
     this.sled.rotation.z = heading;
   }
 
+  private follow() {
+    this.place();
+    this.sled.updateMatrix();
+    this.strobe.follow(this.time, poseOf(this.sled, this.sled.matrix).center);
+  }
+
   private step(dt: number): boolean {
     this.time += dt;
     const { rider } = this;
@@ -338,10 +355,11 @@ class Scene implements LevelScene {
 
     const point = track.at(rider.s);
     const force = push(point, rider.v);
+    this.follow();
     if (this.time >= (this.shots + 1) * EXPOSURE - 1e-9) {
       this.shots++;
       this.place();
-      this.strobe.expose(this.sled);
+      this.strobe.expose(this.sled, this.time);
       const length = force * PUSH_SCALE;
       this.pushes.add(point.x, point.y, sideways(rider.s) + 0.26, -Math.sin(point.heading) * length, Math.cos(point.heading) * length);
     }
@@ -396,6 +414,7 @@ class Scene implements LevelScene {
       this.settling += dt;
     }
     // `settling` only counts time spent touching the track.
+    if (!this.settling) this.follow();
     if (this.settling < 1.5 || (this.settling < 4 && Math.hypot(body.vx, body.vy) > 0.05)) return true;
     body.vx = body.vy = 0;
     this.phase = 'still';

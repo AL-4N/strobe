@@ -26,6 +26,7 @@ export const lap = (height: number) => (2 * Math.PI * (EARTH_RADIUS + height)) /
 const first: Step = {
   title: 'It’s falling all the time',
   text: 'Only gravity acts on the satellite, and it always points at the center of the planet. The satellite falls toward it, but moves sideways fast enough to keep missing.',
+  sheet: ['gravity'],
   view: 'near',
   values: SHOW,
   at: 0.12,
@@ -41,7 +42,8 @@ const first: Step = {
 const swing: Step = {
   title: 'Fast when close, slow when far',
   text: 'Climbing trades kinetic energy for potential energy, so it slows. It also sweeps out equal areas in equal times: a long thin slice far away, a short wide one up close.',
-  math: 'L = mvr  "is the same at both ends"',
+  sheet: ['orbitMomentum'],
+  math: ['L = mvr', 'r_1 v_1 = r_2 v_2  "at the two ends"'],
   view: 'whole',
   values: SHOW,
   at: 0.5,
@@ -55,6 +57,7 @@ export default defineLevel({
   verb: 'Launch',
   overlayLabel: 'Force arrows',
   every: 0.05,
+  span: (hours) => `${Math.round(hours * 60)} minutes`,
   pace: 0.42,
   controls: {
     height: { label: 'Height', symbol: 'h', unit: 'km', min: 1000, max: 6000, step: 500, start: 2000 },
@@ -71,6 +74,7 @@ export default defineLevel({
       {
         title: 'The speed for a circle',
         text: 'On a circle, gravity has to be exactly the force that keeps something turning. The satellite’s own mass is on both sides, so it cancels.',
+        sheet: ['centripetal'],
         math: '{GMm}/r^2 = {mv^2}/r  "so"  v = sqrt{{GM}/r}',
         view: 'near',
         values: { height: 2000, speed: 6.9 },
@@ -79,7 +83,7 @@ export default defineLevel({
       {
         title: 'Farther out is slower',
         text: 'Here *r* is measured from the center of the Earth, not from the ground. A higher circle is longer and slower, so a lap takes much more time.',
-        math: 'T^2 = {4π^2}/{GM} r^3',
+        math: ['v = {2πr}/T', 'T^2 = {4π^2}/{GM} r^3'],
         view: 'whole',
         values: { height: 6000, speed: 5.7 },
         at: 0.4,
@@ -89,6 +93,7 @@ export default defineLevel({
       {
         title: 'Leaving for good',
         text: 'Give it enough kinetic energy to pay off all the potential energy, and it never comes back. That takes √2 times the speed for a circle.',
+        sheet: ['gravityEnergy', 'kinetic'],
         math: '1/2 mv^2 = {GMm}/r  "so"  v = sqrt{{2GM}/r}',
         view: 'whole',
         values: { height: 2000, speed: 9.8 },
@@ -100,6 +105,7 @@ export default defineLevel({
       {
         title: 'Circles come from the second law',
         text: 'Set gravity equal to mass times centripetal acceleration. The satellite’s mass cancels, and the speed depends only on *r*, measured from the center of the Earth.',
+        sheet: ['centripetal'],
         math: '{GMm}/r^2 = {mv^2}/r  "so"  v = sqrt{{GM}/r}',
         view: 'near',
         values: { height: 2000, speed: 6.9 },
@@ -108,6 +114,7 @@ export default defineLevel({
       {
         title: 'Gravity fades, so integrate',
         text: 'High up, *mgh* no longer works because the force changes on the way. Add up force times distance from *r* out to forever to get the energy it takes to leave.',
+        sheet: ['potentialIntegral', 'gravityEnergy'],
         math: '∫_r^∞ {GMm}/x^2 dx = {GMm}/r',
         view: 'near',
         values: { height: 2000, speed: 9.8 },
@@ -116,6 +123,7 @@ export default defineLevel({
       {
         title: 'Escape',
         text: 'If the kinetic energy covers that whole integral, the total energy is zero or more and it never turns back. Below that, the orbit is always a closed ellipse.',
+        sheet: ['kinetic'],
         math: 'E = 1/2 mv^2 - {GMm}/r ≥ 0',
         view: 'whole',
         values: { height: 2000, speed: 9.8 },
@@ -124,6 +132,7 @@ export default defineLevel({
       {
         title: 'Equal areas in equal times',
         text: 'Gravity points at the center, so it makes no torque about it and *L* can’t change. The area swept each second is *L*/2*m*, which means it can’t change either.',
+        sheet: ['angularImpulse', 'angularMomentum'],
         math: '{dA}/{dt} = 1/2 r^2 {dθ}/{dt} = L/{2m}',
         view: 'whole',
         values: SHOW,
@@ -229,6 +238,7 @@ export default defineLevel({
     return {
       bounds: all,
       trail: [craft],
+      line: false,
       drag: ({ x, y }) => ({ height: Math.hypot(x - MIDDLE.x, y - MIDDLE.y) / SCALE - EARTH_RADIUS }),
       draw({ x, y, vx, vy, t, was }, { height }) {
         craft.position.copy(at(x, y));

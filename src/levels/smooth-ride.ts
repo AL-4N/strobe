@@ -37,6 +37,7 @@ export default defineLevel({
       {
         title: 'The push keeps changing',
         text: 'Acceleration is the slope of the speed. Here it starts at *a* and drops steadily, so the usual formulas for constant acceleration don’t work.',
+        sheet: ['velocityIntegral'],
         math: '{dv}/{dt} = a - 2bt',
         view: 'cart',
         values: SHOW,
@@ -52,7 +53,7 @@ export default defineLevel({
       {
         title: 'Find the top of the curve',
         text: 'Set the slope to zero to find the time of the top speed. It’s exactly halfway through the ride, and the top speed is *a*²/4*b*.',
-        math: 'a - 2bt = 0  "so"  t = a/{2b}',
+        math: ['a - 2bt = 0  "so"  t = a/{2b}', 'v_"max" = a^2/{4b}'],
         view: 'graph',
         values: SHOW,
         at: 0.5,
@@ -60,6 +61,7 @@ export default defineLevel({
       {
         title: 'Distance is the area',
         text: 'In a sliver of time *dt* the tram moves *v dt*, a thin strip under the curve. Add up all the strips and you have the distance.',
+        sheet: ['distanceIntegral'],
         math: 'x = ∫_0^t v dt = 1/2 at^2 - 1/3 bt^3',
         view: 'graph',
         values: SHOW,

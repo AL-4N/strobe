@@ -37,7 +37,8 @@ export default defineLevel({
       {
         title: 'Momentum on the way in',
         text: 'The ball carries *mv* toward the block. What matters for the block is how much that changes.',
-        math: 'p = mv',
+        sheet: ['momentum'],
+        math: 'Δp = mv_"after" - mv_"before"',
         view: 'ball',
         values: SHOW,
         at: 'near',
@@ -51,6 +52,8 @@ export default defineLevel({
       {
         title: 'The hit',
         text: 'The ball and the block push on each other equally hard. The block’s push turns the ball around, and the ball’s push goes into tipping the block.',
+        sheet: ['netForce'],
+        math: 'F_"on block" = -F_"on ball"',
         view: 'hit',
         values: SHOW,
         at: 'hit',
@@ -58,14 +61,17 @@ export default defineLevel({
       {
         title: 'Turning around counts extra',
         text: 'The ball goes from *mv* one way to *emv* the other way. The change is the sum of the two. A perfect bounce would give twice the impulse of a ball that sticks.',
-        math: 'J = mv(1 + e)',
+        sheet: ['impulse'],
+        math: 'J = mv - (-emv) = mv(1 + e)',
         view: 'ball',
         values: SHOW,
         at: 'away',
       },
       {
         title: 'Tipping past the edge',
-        text: 'The block pivots on its far corner. Gravity pulls it back until its center passes over that corner, and pulls it down after that. It takes 3.5 N·s to get it there.',
+        text: 'The hit lands at height *y* and spins the block about its far corner. Gravity pulls it back until its center passes over that corner, and pulls it down after that. It takes 3.5 N·s to get it there.',
+        sheet: ['spinEnergy', 'height'],
+        math: ['Jy = Iω', '1/2 Iω^2 = MgΔy'],
         view: 'block',
         values: SHOW,
         at: 'tip',

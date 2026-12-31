@@ -36,6 +36,7 @@ export default defineLevel({
       {
         title: 'Each path has its own current',
         text: 'Side by side means every lamp connects straight to both rails. A new lamp is a new path, and it takes nothing from the others.',
+        sheet: ['current'],
         view: 'lamps',
         values: { lamps: 3, heater: 30 },
         at: 0.35,
@@ -49,7 +50,8 @@ export default defineLevel({
       {
         title: 'Everyone gets the full 120 V',
         text: 'Both ends of every path sit on the same two rails, so the voltage across each is the same. Its resistance alone decides its current: a 240 Ω lamp takes 0.5 A.',
-        math: 'I = V/R',
+        sheet: ['ohm'],
+        math: 'I = 120/240 = 0.5  "A"',
         view: 'lamps',
         values: SHOW,
         at: 0.35,
@@ -57,7 +59,7 @@ export default defineLevel({
       {
         title: 'The currents add up',
         text: 'All of them have to squeeze through the breaker. Four lamps take 2 A and a 12 Ω heater takes 10 A, so the breaker carries 12 A.',
-        math: 'I = I_1 + I_2 + I_3 + …',
+        math: ['I = I_1 + I_2 + I_3 + …', 'I = 4(0.5) + 10 = 12  "A"'],
         view: 'box',
         values: SHOW,
         at: 0.35,
@@ -65,6 +67,7 @@ export default defineLevel({
       {
         title: 'More paths, less resistance',
         text: 'Adding a resistor side by side makes the whole circuit easier to get through, not harder. The total is always smaller than the smallest one.',
+        sheet: ['parallel'],
         math: '1/R = 1/R_1 + 1/R_2 + …',
         view: 'whole',
         values: { lamps: 8, heater: 12 },
@@ -73,7 +76,8 @@ export default defineLevel({
       {
         title: 'What the breaker protects',
         text: 'The wires in the wall have a little resistance too. Twice the current heats them four times as much, so the breaker cuts in before they get dangerous.',
-        math: 'P = I^2 R_{wire}',
+        sheet: ['electricPower'],
+        math: 'P = I^2 R_"wire"',
         view: 'box',
         values: { lamps: 6, heater: 8 },
         at: 0.6,

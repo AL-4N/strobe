@@ -34,6 +34,7 @@ export default defineLevel({
       {
         title: 'What the motor fights',
         text: 'At a steady speed the forces balance. The rope only has to match the part of gravity that points down the slope.',
+        sheet: ['newton'],
         math: 'F = mg sin θ',
         view: 'cart',
         values: SHOW,
@@ -48,7 +49,8 @@ export default defineLevel({
       {
         title: 'The same work',
         text: 'Both carts have the same mass and gain the same height, so both motors do the same work. Speed isn’t in the formula at all.',
-        math: 'W = mgh',
+        sheet: ['work', 'height'],
+        math: 'W = (mg sin θ) d = mgh',
         view: 'hill',
         values: SHOW,
         at: 1,
@@ -56,7 +58,8 @@ export default defineLevel({
       {
         title: 'Power is how fast it happens',
         text: 'Each box on the graph is power times time, so its area is the work. Same area, half as wide, twice as tall.',
-        math: 'P = W/t = Fv',
+        sheet: ['power', 'powerNow'],
+        math: 'P = {mgh}/t',
         view: 'graph',
         values: SHOW,
         at: 0.5,
@@ -65,6 +68,7 @@ export default defineLevel({
       {
         title: 'Half the mass, four times the speed',
         text: 'A lighter cart needs less force. To reach twice blue’s power with half the force, it has to go four times as fast.',
+        math: 'P = F/2 · 4v = 2Fv',
         view: 'graph',
         values: { mass: 2, speed: 4 },
         at: 1,

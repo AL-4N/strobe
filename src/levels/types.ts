@@ -1,6 +1,7 @@
 import type { CourseId } from '../courses/types.ts';
 import type { Stage } from '../stage/stage.ts';
 import type { Force } from './forces.ts';
+import type { SheetId } from './sheet.ts';
 
 export interface Control {
   id: string;
@@ -75,12 +76,15 @@ export interface Ask {
 
 /**
  * One step of "Why it works". The camera moves in on something and shows the
- * forces on it. In `text`, wrap symbols in asterisks. `math` is read by `toMathML`.
+ * forces on it. In `text`, wrap symbols in asterisks. `math` and the sheet are read by `toMathML`.
  */
 export interface Step {
   title: string;
   text: string;
-  math?: string;
+  /** Formulas this step starts from, by their names in `sheet.ts`. They show as the course's own AP equation sheet prints them. */
+  sheet?: SheetId[];
+  /** What those formulas turn into here. Several lines read as one worked line after another. */
+  math?: string | string[];
   /** Which close-up to use. The level's scene knows it by name. */
   view: string;
   /** Controls to show this step with. Left out, the player's own settings are used. */
@@ -116,6 +120,8 @@ export interface LevelScene {
   look(view: string, at: number): Look;
   /** Where a named moment comes in the run, from 0 to 1. */
   moment?(name: string): number;
+  /** The time between marks on the trail the last run left, such as "0.2 s". */
+  beat?(): string | undefined;
 }
 
 export interface Level {

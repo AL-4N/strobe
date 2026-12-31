@@ -35,6 +35,7 @@ export default defineLevel({
       {
         title: 'Two forces on the bob',
         text: 'Gravity pulls down and the string pulls along itself. Away from the middle they don’t line up, and what’s left over points back toward the lowest point.',
+        sheet: ['newton'],
         view: 'bob',
         values: SHOW,
         at: 0,
@@ -48,6 +49,7 @@ export default defineLevel({
       {
         title: 'The pull back follows the swing',
         text: 'Slide the bob along. The farther out it is, the harder it’s pulled back. That’s what makes it swing instead of just hang.',
+        math: 'F = -mg sin θ',
         view: 'bob',
         values: SHOW,
         at: 0.05,
@@ -56,7 +58,8 @@ export default defineLevel({
       {
         title: 'Only length and gravity are left',
         text: 'For small swings, the time there and back depends on the string and on *g*. The mass has cancelled, and so has how far you pulled it.',
-        math: 'T = 2π sqrt{L/g}',
+        sheet: ['pendulum'],
+        math: 'L = {gT^2}/{4π^2}',
         view: 'whole',
         values: SHOW,
         at: 0.1,
@@ -65,6 +68,7 @@ export default defineLevel({
       {
         title: 'Half the time, a quarter of the string',
         text: 'The length is under a square root. To halve the time you need a string four times shorter: 0.25 m in place of 0.99 m.',
+        math: '2π sqrt{{L/4}/g} = 1/2 T',
         view: 'whole',
         values: { length: 0.25, mass: 1, beat: 0 },
         at: 0.1,

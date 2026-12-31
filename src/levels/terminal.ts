@@ -42,6 +42,7 @@ export default defineLevel({
       {
         title: 'At first, only gravity',
         text: 'Drag grows with speed, so at the instant of release there isn’t any. The acceleration starts out at the full 9.8 m/s².',
+        sheet: ['newton'],
         math: 'm {dv}/{dt} = mg - bv',
         view: 'ball',
         values: SHOW,
@@ -56,6 +57,7 @@ export default defineLevel({
       {
         title: 'Drag catches up',
         text: 'Slide the clock. As the speed rises, *bv* grows until it matches *mg*. From then on the copies are evenly spaced.',
+        math: 'bv = mg  "so"  a = 0',
         view: 'ball',
         values: SHOW,
         at: 0.25,
@@ -72,7 +74,7 @@ export default defineLevel({
       {
         title: 'Solving it',
         text: 'Separate the variables, integrate from rest, and you get an exponential. After one time constant *τ* the ball is at 63% of its final speed.',
-        math: 'v = v_t (1 - e^{-t/τ}),  τ = m/b',
+        math: ['∫ {dv}/{g - {bv}/m} = ∫ dt', 'v = v_t (1 - e^{-t/τ}),  τ = m/b'],
         view: 'graph',
         values: SHOW,
         at: 0.21,
@@ -81,6 +83,7 @@ export default defineLevel({
       {
         title: 'Only the ratio matters',
         text: 'Both the final speed and the time constant depend on *m* divided by *b*. Triple both and the fall is exactly the same.',
+        math: 'v_t = {mg}/b = gτ',
         view: 'graph',
         values: { mass: 1.5, drag: 3 },
         at: 1,

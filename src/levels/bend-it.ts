@@ -41,7 +41,8 @@ export default defineLevel({
       {
         title: 'A force that only pulls sideways',
         text: 'The dots are field lines pointing out at you. The force on the proton is square to the field and square to its velocity, so it always points to the side.',
-        math: 'F = qvB',
+        sheet: ['magnetForce'],
+        math: 'F = qvB sin 90° = qvB',
         view: 'particle',
         values: SHOW,
         at: 0.2,
@@ -64,7 +65,7 @@ export default defineLevel({
       {
         title: 'What sets the radius',
         text: 'More momentum makes a wider circle. More charge or a stronger field makes a tighter one. It lands two radii away.',
-        math: 'r = {mv}/{qB}',
+        math: ['r = {mv}/{qB}', 'd = 2r'],
         view: 'path',
         values: SHOW,
         at: 1,
@@ -72,6 +73,7 @@ export default defineLevel({
       {
         title: 'Same shot, heavier particle',
         text: 'An alpha has four times the mass and twice the charge of a proton. At the same speed its circle is twice as wide. That’s how a mass spectrometer sorts atoms.',
+        math: 'r_α = {(4m)v}/{(2q)B} = 2r_p',
         view: 'path',
         values: { field: 0.42, speed: 8, kind: 1 },
         at: 1,

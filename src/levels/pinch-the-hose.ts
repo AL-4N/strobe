@@ -46,7 +46,8 @@ export default defineLevel({
       {
         title: 'Same water, less room',
         text: 'Water can’t pile up or squash, so as much flows through the narrow part each second as through the wide part. Less room means it has to go faster.',
-        math: 'A_1 v_1 = A_2 v_2',
+        sheet: ['continuity'],
+        math: 'v_2 = A_1/A_2 v_1',
         view: 'pipe',
         values: SHOW,
         at: 1,
@@ -60,6 +61,8 @@ export default defineLevel({
       {
         title: 'Something has to speed it up',
         text: 'Look at the bit of water entering the narrow part. It’s speeding up, so the push from behind must beat the push from ahead. The pressure ahead is lower.',
+        sheet: ['pressure'],
+        math: 'P_1 > P_2  "so"  v_2 > v_1',
         view: 'neck',
         values: SHOW,
         at: 1,
@@ -67,6 +70,7 @@ export default defineLevel({
       {
         title: 'Reading the tubes',
         text: 'Each standing tube fills until its weight balances the pressure below it. The difference in height is the difference in pressure.',
+        sheet: ['gauge'],
         math: 'P_1 - P_2 = ρgh',
         view: 'tubes',
         values: SHOW,
@@ -76,7 +80,8 @@ export default defineLevel({
       {
         title: 'Pressure pays for speed',
         text: 'This is energy conservation for a flowing liquid. What the water gains in motion, it loses in pressure.',
-        math: 'gh = 1/2 v_2^2 - 1/2 v_1^2',
+        sheet: ['bernoulli'],
+        math: ['P_1 - P_2 = 1/2 ρv_2^2 - 1/2 ρv_1^2', 'gh = 1/2 v_2^2 - 1/2 v_1^2'],
         view: 'tubes',
         values: SHOW,
         at: 1,
@@ -84,6 +89,7 @@ export default defineLevel({
       {
         title: 'Why width matters so much',
         text: 'Halve the width and the area drops to a quarter, so the speed goes up four times and *v²* goes up sixteen times. A small squeeze goes a long way.',
+        math: ['A = 1/4 πd^2', 'v_2 = par{d_1/d_2}^2 v_1'],
         view: 'pipe',
         values: { speed: 0.4, narrow: 1.6 },
         at: 1,
