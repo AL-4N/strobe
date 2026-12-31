@@ -1,6 +1,6 @@
 # Strobe
 
-A physics toy box for AP Physics 1, Physics 2 and Physics C. You launch, drop and spin things in a 3D photo studio. Everything that moves leaves a trail of copies at equal time steps, like a strobe photograph, so you can see the physics in the spacing.
+A physics toy box for AP Physics 1, Physics 2 and Physics C. You launch, drop and spin things in a 3D photo studio. Everything that moves leaves a trail of copies at equal time steps, like a strobe photograph, with a line along its path. Wide gaps mean fast, so you can see the physics in the spacing.
 
 ![The unit map: eight rolls of colored paper, each with a small physics toy](docs/images/map.jpg)
 
@@ -21,9 +21,9 @@ Three of the mechanics levels appear in both Physics 1 and Physics C, with calcu
 
 ![A level: a satellite halfway around a stretched orbit, moving slower the farther it gets](docs/images/orbit.jpg)
 
-**Why it works** is part of the toy. Each level has a walkthrough that moves the camera in on the object, stops the run at the moment that matters and draws the forces on it. You can drag through the motion, tap an arrow to see what it is, and guess before you're told. Guesses are never scored.
+**Why it works** is part of the toy. Each level has a walkthrough that moves the camera in on the object, stops the run at the moment that matters and draws the forces on it. You can drag through the motion, tap an arrow to see what it is, and guess before you're told. Guesses are never scored. Steps that start from a formula on the AP equation sheet show it the way your course's sheet prints it, then what it turns into for this object.
 
-![The walkthrough: the camera has moved in on the sled as it enters the loop, with its forces drawn](docs/images/why.jpg)
+![The walkthrough: the camera has moved in on the sled as it enters the loop, with its forces drawn and the equation sheet's formula beside them](docs/images/why.jpg)
 
 **One shot** turns a level into a problem. It gives you the numbers and takes away the sliders, you work out the answer on paper, and you get one run to prove it. The numbers are new every time.
 

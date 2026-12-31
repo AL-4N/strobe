@@ -36,7 +36,8 @@ export default defineLevel({
       {
         title: 'Before: all the momentum is red’s',
         text: 'Momentum is mass times velocity. Blue is at rest, so it has none. Whatever happens in the crash, the total stays what it is now.',
-        math: 'p = m_1 v',
+        sheet: ['momentum'],
+        math: 'p_"total" = m_1 v + 0',
         view: 'before',
         values: SHOW,
         at: 0.15,
@@ -50,7 +51,8 @@ export default defineLevel({
       {
         title: 'During: equal and opposite',
         text: 'While they touch, each cart pushes the other just as hard, for just as long. What red loses, blue gains.',
-        math: 'F Δt = Δp',
+        sheet: ['impulse'],
+        math: 'Δp_"red" = -Δp_"blue"',
         view: 'hit',
         values: SHOW,
         at: 'hit',
@@ -58,6 +60,8 @@ export default defineLevel({
       {
         title: 'After: a perfect swap',
         text: 'With equal masses and a perfect bounce, red’s motion moves across to blue completely.',
+        sheet: ['kinetic'],
+        math: ['m_1 v = m_2 v_2', '1/2 m_1 v^2 = 1/2 m_2 v_2^2'],
         view: 'after',
         values: SHOW,
         at: 0.8,
@@ -66,7 +70,7 @@ export default defineLevel({
       {
         title: 'A dull bounce needs a heavier target',
         text: 'Bounciness compares how fast they separate with how fast they came together. With *e* = 0.5, blue leaves at half the speed, so it needs twice the mass to carry the same momentum.',
-        math: 'm_2 = m_1/e',
+        math: ['v_2 = ev', 'm_2 = m_1/e'],
         view: 'after',
         values: { target: 4, bounce: 0.5, speed: 2 },
         at: 0.8,
@@ -74,6 +78,7 @@ export default defineLevel({
       {
         title: 'Heavier than that, and red comes back',
         text: 'A heavy target pushes back for longer than it takes to stop red, so red rebounds. A light one can’t stop it at all.',
+        math: 'v_1 = {m_1 - em_2}/{m_1 + m_2} v',
         view: 'after',
         values: { target: 6, bounce: 1, speed: 2 },
         at: 0.8,

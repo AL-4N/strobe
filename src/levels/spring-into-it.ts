@@ -47,6 +47,8 @@ export default defineLevel({
       {
         title: 'Loaded and waiting',
         text: 'The spring pushes the puck with *kx*. Up and down, gravity and the floor cancel, so the spring’s push is the net force.',
+        sheet: ['spring'],
+        math: 'F_"net" = kx',
         view: 'puck',
         values: SHOW,
         at: 0,
@@ -60,7 +62,8 @@ export default defineLevel({
       {
         title: 'The push fades as it opens',
         text: 'Slide the puck forward. The force drops steadily to zero as the spring relaxes. The energy it hands over is the average force times the distance.',
-        math: 'U = 1/2 kx^2',
+        sheet: ['springEnergy'],
+        math: 'W = F_"avg" x = 1/2 (kx) x',
         view: 'puck',
         values: SHOW,
         at: 0,
@@ -69,6 +72,8 @@ export default defineLevel({
       {
         title: 'On the slope',
         text: 'The spring is long gone. The part of gravity along the slope is all that slows the puck down. The slope’s own push does no work, because it is square to the motion.',
+        sheet: ['newton'],
+        math: 'a = -g sin θ',
         view: 'puck',
         values: SHOW,
         at: 'slope',
@@ -76,6 +81,7 @@ export default defineLevel({
       {
         title: 'Spring energy becomes height',
         text: 'There’s no friction, so everything the spring stored ends up as height. The shape of the ramp never comes into it.',
+        sheet: ['height'],
         math: '1/2 kx^2 = mgh',
         view: 'all',
         values: SHOW,
@@ -174,6 +180,7 @@ export default defineLevel({
     const all = { left: -1.2, right: 7.9, bottom: -0.7, top: 3.2 };
     return {
       trail: [puck],
+      clear: ({ x: open }) => open < 0.02,
       bounds: all,
       draw({ s, x: open }, { mass }) {
         const { x, y, heading } = track.at(s);

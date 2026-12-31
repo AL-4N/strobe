@@ -11,6 +11,7 @@
 - **The first minute is taught in the level itself.** Three short hints point at the sliders, the button and the goals, once, on the first visit only.
 - **The explanation waits to be asked for.** "Why it works" is always there and never pops up.
 - **The explanation is played, not read.** The camera moves in, the run stops at the moment that matters, and the forces appear on the object itself. Each step says one thing in two or three sentences.
+- **Formulas come from the exam's own sheet.** A step shows the ones it starts from exactly as the course's AP equation sheet prints them, set apart from what they turn into here. Anything outside that panel is something the player has to be able to work out.
 - **Use the course's words** where they appear on the exam: normal force, kinetic energy, range.
 
 ## The look
@@ -18,7 +19,7 @@
 A photographer's studio. Each unit is shot on its own roll of colored paper, with models in timber, enamel and brass.
 
 - The paper is the color. Interface elements are ink or white, laid straight on it.
-- The strobe trail is the signature. Copies are always equal time steps apart and never overlap. Slow or large objects get a longer step instead. Where runs take different paths, earlier ones stay and fade toward the paper so they can be compared.
+- The strobe trail is the signature. Copies are always equal time steps apart and never overlap. Slow or large objects get a longer step instead, with small dots on the shorter beat between them. A thin line joins them up. The trail pales with age, so its strong end is where the object is now, and only the real object has its full color. The length of a beat is written beside the result. Where runs take different paths, earlier ones stay and fade toward the paper so they can be compared.
 - **Never flash the screen.** Real strobe lights can trigger seizures. Exposures only ever add a still object.
 - Type is Gabarito. Symbols and equations are STIX Two, the typeface physics journals use.
 - On the map, a longer paper means a bigger share of the exam. Every sheet has the same extra length at the top for its cards.

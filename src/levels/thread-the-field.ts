@@ -45,6 +45,7 @@ export default defineLevel({
       {
         title: 'One force, along one line',
         text: 'The charge pulls the bead straight toward itself. If both were positive it would push straight away. No other force acts here.',
+        sheet: ['coulomb'],
         math: 'F = k {q Q}/r^2',
         view: 'bead',
         values: SHOW,
@@ -59,6 +60,7 @@ export default defineLevel({
       {
         title: 'The force bends the path',
         text: 'The bead doesn’t go where the force points. The force only changes its velocity, a bit at a time, and most of the bending happens close by.',
+        math: 'Δv = F/m Δt',
         view: 'bead',
         values: SHOW,
         at: 'early',
@@ -67,7 +69,8 @@ export default defineLevel({
       {
         title: 'The field fills the whole space',
         text: 'These arrows show the push on each unit of positive charge at every spot. The field is there whether or not a bead comes past.',
-        math: 'E = F/q',
+        sheet: ['field', 'pointField'],
+        math: 'E = F/q = k Q/r^2',
         view: 'field',
         values: SHOW,
         at: 0,
@@ -75,6 +78,7 @@ export default defineLevel({
       {
         title: 'Two ways to bend it up',
         text: 'A negative charge above pulls the bead up. A positive charge below pushes it up. Closer or bigger both bend it more.',
+        math: 'F = qE',
         view: 'field',
         values: { charge: 2.6, height: 0.9 },
         at: 0.5,

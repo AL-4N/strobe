@@ -232,6 +232,37 @@
   line-height: 1.1;
 }
 
+.said {
+  display: flex;
+  align-items: baseline;
+  gap: 1.25rem;
+}
+
+/* How to read the trail. Drawn with the marks it talks about. */
+.legend {
+  flex: none;
+  font-size: var(--text-m);
+}
+
+.legend:not(:empty)::before {
+  content: '';
+  display: inline-block;
+  width: 2.6em;
+  height: 0.5em;
+  margin-right: 0.6em;
+  background:
+    radial-gradient(circle at 0.25em 50%, currentcolor 0.24em, transparent 0.26em),
+    radial-gradient(circle at 1.3em 50%, currentcolor 0.24em, transparent 0.26em),
+    radial-gradient(circle at 2.35em 50%, currentcolor 0.24em, transparent 0.26em),
+    linear-gradient(currentcolor, currentcolor) 0 50% / 100% 0.12em no-repeat;
+}
+
+@container bar (max-width: 48rem) {
+  .legend {
+    display: none;
+  }
+}
+
 /* What to do about a result: the verdict on a one-shot, and links to send. */
 .after {
   display: flex;
@@ -722,7 +753,8 @@
 }
 
 .equation {
-  margin: 1rem 0;
+  /* Room for fractions, which stand a little taller than their line. */
+  padding-block: 0.15em;
   font-size: 1.5rem;
   overflow-x: auto;
   overflow-y: hidden;
@@ -730,6 +762,38 @@
 
 .equation math {
   font-family: 'STIX Two Math', math;
+}
+
+/* What the exam gives you, set apart from what this step does with it. */
+.given {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 1.6rem;
+  margin: 1rem 0;
+  padding: 0.75rem 1rem 0.85rem;
+  background: var(--wall);
+  border-radius: 0.75rem;
+}
+
+.step-body .given p {
+  flex-basis: 100%;
+  font-size: var(--text-s);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.given .equation {
+  max-width: 100%;
+  font-size: 1.2rem;
+}
+
+.work {
+  margin: 1rem 0;
+}
+
+.work .equation + .equation {
+  margin-top: 0.35rem;
 }
 
 .scrub {
@@ -1057,8 +1121,25 @@
   }
 
   .equation {
-    margin: 0.6rem 0;
     font-size: 1.25rem;
+  }
+
+  .given {
+    gap: 0.15rem 1.2rem;
+    margin: 0.7rem 0;
+    padding: 0.55rem 0.8rem 0.65rem;
+  }
+
+  .given .equation {
+    font-size: 1.05rem;
+  }
+
+  .work {
+    margin: 0.7rem 0;
+  }
+
+  .work .equation + .equation {
+    margin-top: 0.15rem;
   }
 
   .step-nav {

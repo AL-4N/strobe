@@ -40,6 +40,7 @@ export default defineLevel({
       {
         title: 'The field pushes on the current',
         text: 'Current is moving charge, and a magnetic field pushes moving charge sideways. The push is square to the current and to the field.',
+        sheet: ['magnetForce'],
         view: 'rod',
         values: SHOW,
         at: 0,
@@ -53,7 +54,8 @@ export default defineLevel({
       {
         title: 'How hard it pushes',
         text: 'More current means more moving charge. A longer rod has more of it in the field. Each one adds to the push.',
-        math: 'F = BIL',
+        sheet: ['wireForce'],
+        math: 'F = BIL sin 90° = BIL',
         view: 'rod',
         values: { current: 20, field: 0.2, mass: 40 },
         at: 0.2,
@@ -69,7 +71,7 @@ export default defineLevel({
       {
         title: 'A little off, and it runs away',
         text: 'This rod is only 2 g too heavy, so the net force is small, but nothing stops it. It keeps speeding up until it hits the pad.',
-        math: 'ma = BIL - mg',
+        math: 'a = {BIL - mg}/m',
         view: 'whole',
         values: { current: 14, field: 0.14, mass: 42 },
         at: 0.8,

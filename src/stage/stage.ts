@@ -61,6 +61,9 @@ export class Stage {
     this.paper = new THREE.Color(papers[paper].color);
     // The lights add up to more than 1, so this lands back on the paper's own color.
     this.backdrop.material.color.copy(this.paper).multiplyScalar(0.8);
+    // Walking around can look past the edge of the sheet, so far away everything fades into the paper.
+    this.scene.background = this.paper;
+    this.scene.fog = new THREE.Fog(this.paper, 150, 380);
     this.backdrop.position.y = 0;
     this.want = { ...STAND, turn: 0, yaw: 0, pitch: 0.3 };
     host.prepend(this.canvas);

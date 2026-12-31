@@ -52,6 +52,8 @@ export function judge(shot: Shot, landed: Shot[]) {
 const FORCES: Step = {
   title: 'One force in the air',
   text: 'Here is the ball just after launch. The only arrow on it is its weight. The launcher stopped pushing the moment the ball left it.',
+  sheet: ['newton'],
+  math: 'a_x = 0,  a_y = -g',
   view: 'ball',
   values: { angle: 60, speed: 9.5 },
   at: 0.22,
@@ -65,7 +67,8 @@ const FORCES: Step = {
 const SPLIT: Step = {
   title: 'Two motions at once',
   text: 'Slide the ball along its path. The sideways arrow never changes, because nothing pushes sideways. The upward one loses 9.8 m/s every second, flips over at the top, and grows downward.',
-  math: 'v_y = v sin θ - gt',
+  sheet: ['velocity'],
+  math: ['v_x = v cos θ', 'v_y = v sin θ - gt'],
   view: 'velocity',
   values: { angle: 60, speed: 9.5 },
   at: 0.12,
@@ -74,7 +77,8 @@ const SPLIT: Step = {
 const TRADE: Step = {
   title: 'Time against speed',
   text: 'A steep shot buys time in the air. A flat shot buys speed across. Distance needs both, so two different trades can come out equal.',
-  math: 'R = (v cos θ) t',
+  sheet: ['position'],
+  math: ['t = {2v sin θ}/g', 'R = (v cos θ) t'],
   view: 'path',
   values: { angle: 60, speed: 9.5 },
   at: 0.5,
@@ -83,7 +87,7 @@ const TRADE: Step = {
 const PAIRS: Step = {
   title: 'The partner angle',
   text: 'This is the same speed at 30° instead of 60°. The sine of *2θ* is the same for *θ* and *90° − θ*, so both land in the same place.',
-  math: 'R = {v^2 sin 2θ}/g',
+  math: ['R = {v^2 sin 2θ}/g', 'sin 60° = sin 120°'],
   view: 'path',
   values: { angle: 30, speed: 9.5 },
   at: 1,
@@ -99,7 +103,7 @@ const SLOPE: Step = {
 const SLOWEST: Step = {
   title: 'Where the slowest launch lives',
   text: 'At 45° the two angles merge and *sin 2θ* is as big as it gets, 1. No other angle reaches the cup with less speed.',
-  math: 'v_"min" = sqrt{gR}',
+  math: ['sin 2θ = 1  "so"  θ = 45°', 'v_"min" = sqrt{gR}'],
   view: 'path',
   values: { angle: 45, speed: 8.9 },
   at: 1,
@@ -144,6 +148,8 @@ class Scene implements LevelScene {
   private shots = 0;
   private sinceCup = 0;
   private bounces = 0;
+  /** The trail runs from the muzzle to the first thing the ball touches. */
+  private tracing = false;
   private highest = 0;
   private landed: Shot[] = [];
 
@@ -234,6 +240,7 @@ class Scene implements LevelScene {
     this.phase = 'flying';
     this.hear({ at: 0, play: 'pop' });
     this.time = this.shots = this.sinceCup = this.bounces = 0;
+    this.tracing = true;
     this.clock.reset();
   }
 
@@ -260,6 +267,10 @@ class Scene implements LevelScene {
 
   bounds() {
     return { left: -1.2, right: 10.8, bottom: -0.75, top: Math.max(4, this.highest + 0.4) };
+  }
+
+  beat() {
+    return `${EXPOSURE} s`;
   }
 
   overlay(on: boolean) {
@@ -307,12 +318,10 @@ class Scene implements LevelScene {
     const before = body.y;
     fall(body, dt);
     this.time += dt;
+    const ground = body.x > BENCH_END ? BALL - BENCH_THICKNESS : BALL;
+    if (this.tracing) this.trace(ground);
 
     if (this.phase === 'flying') {
-      if (this.time >= (this.shots + 1) * EXPOSURE - 1e-9) {
-        this.shots++;
-        if (Math.hypot(body.x, body.y - HEIGHT) > BARREL) this.expose();
-      }
       if (before > HEIGHT && body.y <= HEIGHT && body.vy < 0) this.reachRim();
       return true;
     }
@@ -337,8 +346,8 @@ class Scene implements LevelScene {
     }
 
     // Loose: bounce on the floor, and off the outside of the cup.
-    const ground = body.x > BENCH_END ? BALL - BENCH_THICKNESS : BALL;
     if (body.y < ground) {
+      this.tracing = false;
       body.y = ground;
       body.vy = Math.abs(body.vy) * 0.55;
       body.vx *= 0.8;
@@ -350,16 +359,25 @@ class Scene implements LevelScene {
     }
     const off = body.x - CUP_X;
     if (body.y < HEIGHT && body.y > CUP.floor - 0.1 && Math.abs(off) < CUP.outer + BALL) {
+      this.tracing = false;
       body.x = CUP_X + Math.sign(off) * (CUP.outer + BALL);
       body.vx *= -0.4;
     }
     return true;
   }
 
+  private trace(ground: number) {
+    const { x, y } = this.body;
+    if (Math.hypot(x, y - HEIGHT) > BARREL) this.strobe.follow(this.time, new THREE.Vector3(x, Math.max(y, ground)));
+    if (this.time < (this.shots + 1) * EXPOSURE - 1e-9) return;
+    this.shots++;
+    if (Math.hypot(x, y - HEIGHT) > BARREL && y > ground) this.expose();
+  }
+
   private expose() {
     const { x, y, vx, vy } = this.body;
     this.ball.position.set(x, y, 0);
-    this.strobe.expose(this.ball);
+    this.strobe.expose(this.ball, this.time);
     this.across.add(x, y, BALL + 0.05, vx * VELOCITY_SCALE, 0);
     this.up.add(x, y, BALL + 0.05, 0, vy * VELOCITY_SCALE);
   }
@@ -377,11 +395,13 @@ class Scene implements LevelScene {
     if (met.length) {
       this.landed.push(shot);
       this.phase = 'in-cup';
+      this.tracing = false;
       headline = 'In the cup';
       this.hear({ at: this.time, play: 'clack', loud: 0.7 });
     } else {
       this.phase = 'loose';
       if (off < CUP.outer + BALL * 0.7) {
+        this.tracing = false;
         headline = 'Off the rim';
         this.hear({ at: this.time, play: 'clack' });
         this.body.vy *= -0.45;

@@ -37,7 +37,8 @@ export default defineLevel({
       {
         title: 'Two forces on the boat',
         text: 'Gravity pulls the boat and its cargo down. The water pushes up. While the boat floats at rest, the two are equal.',
-        math: 'F_B = mg',
+        sheet: ['newton'],
+        math: 'F_b - mg = 0',
         view: 'boat',
         values: SHOW,
         at: 1,
@@ -51,7 +52,8 @@ export default defineLevel({
       {
         title: 'Where the push comes from',
         text: 'Water presses harder the deeper you go. The pushes on the sides cancel. The push on the bottom has nothing above to cancel it.',
-        math: 'P = ρgd',
+        sheet: ['depth', 'pressure'],
+        math: 'F_b = (ρgd) A',
         view: 'pressure',
         values: SHOW,
         at: 1,
@@ -59,7 +61,8 @@ export default defineLevel({
       {
         title: 'Deeper means a bigger push',
         text: 'Lower the boat and watch the upward arrow. It equals the weight of the water the hull has pushed aside.',
-        math: 'F_B = ρVg',
+        sheet: ['buoyancy'],
+        math: 'F_b = ρ(Ad)g',
         view: 'boat',
         values: SHOW,
         at: 0.25,
@@ -68,7 +71,7 @@ export default defineLevel({
       {
         title: 'Out of hull',
         text: 'Once the rim reaches the surface, the hull can’t push any more water aside. That’s the most the water can hold up. One gram more and it goes under.',
-        math: 'm_"max" = ρ V_"hull"',
+        math: 'm_"max" = ρV_"hull"',
         view: 'pressure',
         values: { cargo: 19, width: 0.35, water: 0 },
         at: 1,
@@ -76,6 +79,8 @@ export default defineLevel({
       {
         title: 'Sea water pushes harder',
         text: 'Salt makes water about 2.5% denser, so each litre pushed aside weighs a bit more. The same boat carries a little extra.',
+        sheet: ['density'],
+        math: '{m_"sea"}/{m_"fresh"} = 1025/1000',
         view: 'boat',
         values: { cargo: 19.4, width: 0.35, water: 1 },
         at: 1,

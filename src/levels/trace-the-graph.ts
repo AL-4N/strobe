@@ -50,6 +50,8 @@ export default defineLevel({
       {
         title: 'Stopped, but still accelerating',
         text: 'This is the very top of the curve. The velocity is zero for an instant, but the acceleration is the same as ever, already pulling the cart back.',
+        sheet: ['velocity'],
+        math: '0 = v_0 + at  "so"  t = -v_0/a',
         view: 'cart',
         values: GOAL,
         at: 0.5,
@@ -57,7 +59,7 @@ export default defineLevel({
       {
         title: 'Which way it bends',
         text: 'The line bends downward all the way along, so the velocity keeps dropping by the same amount each second. That’s a steady negative acceleration.',
-        math: 'v = v_0 + at',
+        math: ['a = {Δv}/{Δt} < 0', 'v = v_0 + at'],
         view: 'graph',
         values: GOAL,
         at: 0.8,
@@ -66,7 +68,8 @@ export default defineLevel({
       {
         title: 'Reading off all three',
         text: 'The start height gives *x₀* = 1 m. The first bit of slope gives *v₀* = 3 m/s. The top comes at 2 s, so 3 m/s disappears in 2 s, which gives *a*.',
-        math: 'x = x_0 + v_0 t + 1/2 at^2',
+        sheet: ['position'],
+        math: ['x = x_0 + v_0 t + 1/2 at^2', 'x = 1 + 3t - 0.75t^2'],
         view: 'graph',
         values: GOAL,
         at: 1,

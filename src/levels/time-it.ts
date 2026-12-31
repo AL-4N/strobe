@@ -35,6 +35,7 @@ export default defineLevel({
       {
         title: 'An empty capacitor doesn’t push back',
         text: 'At the first instant there’s no charge on the plates, so there’s no voltage across them. The resistor gets the whole 9 V, and the current is at its largest.',
+        sheet: ['ohm'],
         math: 'i_0 = V/R',
         view: 'circuit',
         values: SHOW,
@@ -49,6 +50,7 @@ export default defineLevel({
       {
         title: 'Filling up slows itself down',
         text: 'As charge builds up, the capacitor pushes back harder and the current drops. Slide the clock and watch the arrow shrink.',
+        sheet: ['current', 'capacitance'],
         math: 'V = R {dq}/{dt} + q/C',
         view: 'plates',
         values: SHOW,
@@ -58,7 +60,7 @@ export default defineLevel({
       {
         title: 'Solving it',
         text: 'Separate the variables and integrate from an empty capacitor. The voltage climbs toward the battery’s but never quite gets there.',
-        math: 'v_C = V(1 - e^{-t/RC})',
+        math: ['∫ {dq}/{CV - q} = ∫ {dt}/{RC}', 'v_C = V(1 - e^{-t/{RC}})'],
         view: 'graph',
         values: SHOW,
         at: 1,
@@ -66,7 +68,8 @@ export default defineLevel({
       {
         title: 'One number sets the clock',
         text: 'When *t* equals *RC*, the voltage is at 1 − 1/*e*, or 63%. Ohms times farads really does come out in seconds: 100 kΩ times 20 µF is 2 s.',
-        math: 'τ = RC',
+        sheet: ['chargingTime'],
+        math: 'v_C(RC) = V(1 - 1/e) = 0.63V',
         view: 'graph',
         values: SHOW,
         at: 'lit',
@@ -74,6 +77,7 @@ export default defineLevel({
       {
         title: 'Swap one for the other',
         text: 'Five times the capacitance with a fifth of the resistance fills in the same time. It ends up holding five times the charge, though.',
+        math: '(5C)(0.2R) = RC',
         view: 'circuit',
         values: { resistance: 20, capacitance: 100 },
         at: 0.4,

@@ -35,6 +35,7 @@ export default defineLevel({
       {
         title: 'Every bit of wire counts',
         text: 'Each short piece of the arc adds a little field at the center. All the pieces are the same distance away and square to that line, so they all add the same way.',
+        sheet: ['biotSavart'],
         math: 'dB = {μ_0 I dl}/{4πR^2}',
         view: 'arc',
         values: SHOW,
@@ -49,7 +50,7 @@ export default defineLevel({
       {
         title: 'Add up the arc',
         text: 'The pieces all give the same amount, so the integral is just the length of the arc, *Rφ*, with *φ* in radians. One *R* cancels.',
-        math: 'B = {μ_0 I φ}/{4πR}',
+        math: ['∫ dl = Rφ', 'B = {μ_0 I φ}/{4πR}'],
         view: 'arc',
         values: SHOW,
         at: 1,

@@ -56,7 +56,8 @@ export default defineLevel({
       {
         title: 'Finding the crossing',
         text: 'The closer the candle is to the lens, the farther away the picture forms. The picture is sharp when that spot lands on the screen.',
-        math: '1/f = 1/d_o + 1/d_i',
+        sheet: ['lens'],
+        math: '1/s_i = 1/f - 1/s_o',
         view: 'bench',
         values: SHOW,
         at: 1,
@@ -64,7 +65,8 @@ export default defineLevel({
       {
         title: 'How big it is',
         text: 'The ray through the middle makes two triangles with the same shape. The picture is as many times bigger as it is farther from the lens. It’s also upside down.',
-        math: 'M = -d_i/d_o',
+        sheet: ['magnification'],
+        math: 'M = -s_i/s_o',
         view: 'screen',
         values: SHOW,
         at: 1,
@@ -72,6 +74,7 @@ export default defineLevel({
       {
         title: 'Light works both ways',
         text: 'Swap the two distances and the picture is sharp again, but this time it’s small. Each lens shorter than 20 cm has two sharp spots.',
+        math: '1/20 + 1/60 = 1/60 + 1/20 = 1/15',
         view: 'bench',
         values: { lens: 60, focal: 15 },
         at: 1,

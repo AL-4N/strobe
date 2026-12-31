@@ -51,6 +51,7 @@ export default defineLevel({
       {
         title: 'One path is a little longer',
         text: 'To reach a spot off to the side, light from one slit travels farther. If the extra is a whole number of wavelengths, the crests still line up.',
+        sheet: ['twoSlits', 'wholeWaves'],
         math: 'd sin θ = mλ',
         view: 'slits',
         values: SHOW,
@@ -59,6 +60,7 @@ export default defineLevel({
       {
         title: 'From angles to millimeters',
         text: 'The angles are tiny, so the stripes come out evenly spaced. The ripples in the picture are drawn far too big. Real ones are thousands of times smaller.',
+        sheet: ['stripes'],
         math: 'Δy = {λL}/d',
         view: 'screen',
         values: SHOW,
@@ -67,6 +69,7 @@ export default defineLevel({
       {
         title: 'Blue packs tighter',
         text: 'Blue light has a shorter wavelength, so you don’t have to go as far to the side to fall one whole wave behind.',
+        math: 'Δy ∝ λ',
         view: 'screen',
         values: { ...SHOW, wavelength: 450 },
         at: 1,

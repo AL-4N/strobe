@@ -35,7 +35,8 @@ export default defineLevel({
       {
         title: 'The spring always aims for home',
         text: 'Pulled out, the spring pulls the cart back. At the middle there’s no force at all, but the cart is moving fastest, so it shoots straight past.',
-        math: 'F = -kx',
+        sheet: ['spring', 'newton'],
+        math: 'a = -k/m x',
         view: 'red',
         values: SHOW,
         at: 0,
@@ -50,7 +51,8 @@ export default defineLevel({
       {
         title: 'A tug of war: stiffness against mass',
         text: 'A stiffer spring hurries the cart. More mass makes it sluggish. Only their ratio sets the time.',
-        math: 'T = 2π sqrt{m/k}',
+        sheet: ['springPeriod', 'period'],
+        math: 'f = 1/{2π} sqrt{k/m}',
         view: 'both',
         values: SHOW,
         at: 0.1,
@@ -59,6 +61,8 @@ export default defineLevel({
       {
         title: 'Same ratio, same beat',
         text: 'Four times the mass on a spring four times as stiff. The two lines on the graph land on each other.',
+        sheet: ['oscillation'],
+        math: '{4m}/{4k} = m/k',
         view: 'graph',
         values: SHOW,
         at: 1,
@@ -66,6 +70,7 @@ export default defineLevel({
       {
         title: 'Twice as long means four times the ratio',
         text: 'The ratio is under a square root. Four times the mass on the same spring takes twice as long.',
+        math: '2π sqrt{{4m}/k} = 2T',
         view: 'graph',
         values: { mass: 4, stiffness: 40 },
         at: 1,

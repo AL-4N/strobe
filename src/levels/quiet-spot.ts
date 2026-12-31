@@ -37,7 +37,8 @@ export default defineLevel({
       {
         title: 'Sound comes in waves',
         text: 'Each speaker pushes the air and lets it go, over and over. High on the line means squeezed air, low means thin air. One full ripple is a wavelength.',
-        math: 'λ = v/f',
+        sheet: ['wave'],
+        math: 'λ = 340/340 = 1  "m"',
         view: 'wave',
         values: SHOW,
         at: 1,
@@ -51,6 +52,7 @@ export default defineLevel({
       {
         title: 'Two pushes at one place',
         text: 'The microphone feels both waves at once, so they add. Here one pushes up exactly as hard as the other pulls down, and the sum is nothing.',
+        math: 'y = y_1 + y_2 = 0',
         view: 'ear',
         values: SHOW,
         at: 'peak',
@@ -59,7 +61,7 @@ export default defineLevel({
       {
         title: 'Half a ripple late',
         text: 'Blue’s sound travels an extra 0.5 m, which is half of its 1 m wavelength. So it arrives exactly out of step.',
-        math: 'd = λ/2',
+        math: 'd = λ/2,  {3λ}/2,  {5λ}/2 …',
         view: 'both',
         values: SHOW,
         at: 1,
@@ -67,7 +69,8 @@ export default defineLevel({
       {
         title: 'A whole ripple late',
         text: 'Set blue back by a full wavelength and it’s in step again. The two add up, and it’s as loud as if they stood side by side.',
-        math: 'd = λ',
+        sheet: ['wholeWaves'],
+        math: 'd = λ,  2λ,  3λ …',
         view: 'both',
         values: { offset: 1, frequency: 340 },
         at: 1,
@@ -75,6 +78,7 @@ export default defineLevel({
       {
         title: 'Where did the sound go?',
         text: 'Nowhere. It’s silent here but louder somewhere else, and the total energy stays the same. A higher note has a shorter ripple, so a smaller step is enough to cancel it.',
+        math: 'd = λ/2 = v/{2f}',
         view: 'ear',
         values: { offset: 0.25, frequency: 680 },
         at: 1,

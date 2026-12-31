@@ -1,10 +1,13 @@
 import type * as THREE from 'three';
 import { ForceLayer } from '../stage/arrows.ts';
 import type { Stage } from '../stage/stage.ts';
-import { pickCopies, poseOf, type Copy } from '../stage/copies.ts';
-import { Strobe } from '../stage/strobe.ts';
+import { pickFlashes, poseOf, type Flash } from '../stage/copies.ts';
+import { DOT, Strobe } from '../stage/strobe.ts';
 import type { Force } from './forces.ts';
 import type { Bounds, Control, Cue, Level, LevelScene, Look, Readout, Result, Step, Values } from './types.ts';
+
+/** How finely the path of a run is drawn. */
+const FINE = 240;
 
 /** A whole run worked out in advance, so it can be played, paused, scrubbed and tested. */
 export interface Plan<S> {
@@ -29,8 +32,12 @@ export interface Rig<S, V> {
   bounds: Bounds;
   /** Arrows for the extra layer. */
   forces?(state: S, values: V): Force[];
-  /** Objects that leave strobe copies behind. */
+  /** Objects that leave a strobe trail behind. */
   trail?: THREE.Mesh[];
+  /** Say false while something else still has to sweep through the spot, such as a spring opening. Then there's no copy to run into. */
+  clear?(state: S): boolean;
+  /** Set to false where the level draws the path itself. */
+  line?: false;
   /** How many runs stay on screen. Leave it at 1 unless different settings take clearly different paths. */
   runs?: number;
   drag?(point: { x: number; y: number }, values: V): Partial<V>;
@@ -42,6 +49,8 @@ interface Spec<S, K extends Knobs> extends Omit<Level, 'controls' | 'steps' | 'b
   controls: K;
   /** Shortest time between strobe copies, in seconds of physics. Slow or large objects get a multiple of it. */
   every?: number;
+  /** Says how long the time between marks is, for levels that don't run in seconds. */
+  span?(time: number): string;
   /** Seconds of physics shown per second of watching. Above 1 is sped up. */
   pace?: number;
   plan(values: Of<K>): Plan<S>;
@@ -55,7 +64,7 @@ export interface PlannedLevel extends Level {
 
 /** Builds a level from a plan of its run and a set of props that can show any moment of it. */
 export function defineLevel<S, K extends Knobs>(spec: Spec<S, K>): PlannedLevel {
-  const { controls, rig: _rig, every: _every, pace: _pace, plan, ...level } = spec;
+  const { controls, rig: _rig, every: _every, pace: _pace, span: _span, plan, ...level } = spec;
   return {
     ...level,
     controls: Object.entries(controls).map(([id, control]) => ({ id, ...control })),
@@ -74,8 +83,10 @@ class Show<S, K extends Knobs> implements LevelScene {
   private values!: Of<K>;
   private plan!: Plan<S>;
   private t = 0;
-  private copies: Copy[] = [];
+  private flashes: Flash[] = [];
   private shots = 0;
+  /** How many of the `FINE` parts of the path have been drawn. */
+  private drawn = 0;
   /** How far into the run the sounds have been played. */
   private heard = -1;
   private playing = false;
@@ -85,7 +96,7 @@ class Show<S, K extends Knobs> implements LevelScene {
     this.spec = spec;
     this.done = done;
     this.rig = spec.rig(stage);
-    this.strobes = (this.rig.trail ?? []).map((mesh) => new Strobe(stage.props, mesh, stage.paper, this.rig.runs ?? 1));
+    this.strobes = (this.rig.trail ?? []).map((mesh) => new Strobe(stage.props, mesh, stage.paper, { keep: this.rig.runs ?? 1, line: this.rig.line ?? true }));
     this.layer = new ForceLayer(stage.props);
     this.layer.visible = false;
     this.set(Object.fromEntries(Object.entries(spec.controls).map(([id, { start }]) => [id, start])));
@@ -101,14 +112,14 @@ class Show<S, K extends Knobs> implements LevelScene {
   }
 
   run() {
-    this.t = this.shots = 0;
+    this.t = this.shots = this.drawn = 0;
     this.heard = -1;
     this.playing = true;
     if (!this.strobes.length) return;
     const { time } = this.plan;
     // An egg that cracks is hidden by the end, but its shell still needs the space.
     const end = this.poses(time).map(({ pose }) => pose);
-    this.copies = pickCopies((t) => this.poses(t).map(({ pose, shown }) => (shown ? pose : undefined)), end, time, this.spec.every ?? 0.1);
+    this.flashes = pickFlashes((t) => this.poses(t).map(({ pose, shown }) => (shown ? pose : undefined)), end, time, this.spec.every ?? 0.1, DOT, (t) => this.rig.clear?.(this.plan.at(t)) ?? true);
     for (const strobe of this.strobes) strobe.begin();
   }
 
@@ -123,16 +134,26 @@ class Show<S, K extends Knobs> implements LevelScene {
       if (cue.at > this.heard && cue.at <= this.t) this.hear?.(cue.last ? { ...cue, last: cue.last / pace } : cue);
     }
     this.heard = this.t;
-    for (; this.shots < this.copies.length && this.copies[this.shots]!.t <= this.t + 1e-9; this.shots++) {
-      const { object, pose } = this.copies[this.shots]!;
-      this.strobes[object]!.add(pose);
-    }
+    if (this.strobes.length) this.expose();
     this.draw(this.t);
     if (this.t >= end) {
       this.playing = false;
       this.done(this.plan.result);
     }
     return true;
+  }
+
+  /** Brings the trail up to now. The path is drawn in even steps of time, so a slow computer gets the same one. */
+  private expose() {
+    const step = this.plan.time / FINE;
+    for (; this.drawn <= FINE && this.drawn * step <= this.t + 1e-9; this.drawn++) {
+      const t = this.drawn * step;
+      this.poses(t).forEach(({ pose, shown }, i) => this.strobes[i]!.follow(t, shown ? pose.center : undefined));
+    }
+    for (; this.shots < this.flashes.length && this.flashes[this.shots]!.t <= this.t + 1e-9; this.shots++) {
+      const { t, object, pose, copy } = this.flashes[this.shots]!;
+      this.strobes[object]![copy ? 'add' : 'dot'](pose, t);
+    }
   }
 
   readouts() {
@@ -169,6 +190,14 @@ class Show<S, K extends Knobs> implements LevelScene {
     const mark = this.plan.marks?.[name];
     if (mark === undefined) throw new Error(`No moment called ${name}`);
     return Math.min(1, mark / this.plan.time);
+  }
+
+  beat() {
+    const [first] = this.flashes;
+    // Something that never moved left no marks to read.
+    if (!first || !this.flashes.some(({ object, pose }) => object === first.object && pose.center.distanceTo(first.pose.center) > DOT)) return undefined;
+    const time = this.flashes.find(({ t }) => t > first.t)!.t - first.t;
+    return this.spec.span?.(time) ?? `${Number(time.toFixed(3))} s`;
   }
 
   /** Where each trailing object is at a moment, and whether it can be seen. */

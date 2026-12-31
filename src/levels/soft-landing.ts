@@ -37,6 +37,7 @@ export default defineLevel({
       {
         title: 'Falling: only gravity',
         text: 'On the way down the egg picks up speed and momentum. How much depends on the drop height and nothing else.',
+        sheet: ['velocitySquared'],
         math: 'v = sqrt{2gh}',
         view: 'egg',
         values: SHOW,
@@ -46,6 +47,8 @@ export default defineLevel({
       {
         title: 'Stopping: the cushion pushes back',
         text: 'Now there are two forces. The cushion has to beat gravity and take away all the momentum as well.',
+        sheet: ['newton'],
+        math: 'F_"net" = F - mg',
         view: 'egg',
         values: SHOW,
         at: 'catch',
@@ -59,7 +62,8 @@ export default defineLevel({
       {
         title: 'Same area, different shape',
         text: 'The change in momentum is force times time, which is the area on the graph. Stretch the time out and the force has to shrink.',
-        math: 'F Δt = Δp',
+        sheet: ['impulse'],
+        math: '(F - mg) Δt = mv',
         view: 'graph',
         values: SHOW,
         at: 1,
@@ -67,6 +71,7 @@ export default defineLevel({
       {
         title: 'Squeeze the time and the force spikes',
         text: 'Here the cushion gives only 5 cm. The area is about the same, so the push has to be much taller. This egg doesn’t make it.',
+        math: 'F = mg + {mv}/{Δt}',
         view: 'graph',
         values: { height: 3, give: 0.05 },
         at: 1,
@@ -74,7 +79,8 @@ export default defineLevel({
       {
         title: 'The ratio that matters',
         text: 'Compare how far it falls with how far it sinks. To stay under 5 times its weight, the cushion has to sink at least a quarter of the drop.',
-        math: 'F = mg(1 + h/d)',
+        sheet: ['work'],
+        math: ['mg(h + d) = Fd', 'F = mg(1 + h/d)'],
         view: 'whole',
         values: { height: 2, give: 0.5 },
         at: 1,

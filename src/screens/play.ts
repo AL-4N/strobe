@@ -118,6 +118,8 @@ function mount(root: HTMLElement, stage: Stage, level: Level, layerOn: (parent: 
     level.goals.map((goal) => [goal.id, h('li', { 'data-met': met.has(goal.id) }, h('i', { 'aria-hidden': 'true' }), h('span', {}, goal.text))]),
   );
   const headline = h('p', { class: 'headline', role: 'status' });
+  /** How to read the trail. */
+  const legend = h('p', { class: 'legend' });
 
   const brief = h('p', { class: 'brief' }, level.brief);
   root.querySelector('.play-title')!.append(brief);
@@ -138,7 +140,7 @@ function mount(root: HTMLElement, stage: Stage, level: Level, layerOn: (parent: 
   dock.actions.append(next);
 
   // The explanation borrows the scene: it poses the run at a moment and moves the camera in.
-  const guide = tour(level.steps[course.id] ?? level.steps.default, {
+  const guide = tour(level.steps[course.id] ?? level.steps.default, course.id, {
     show: showStep,
     reveal() {
       guessing = false;
@@ -176,7 +178,7 @@ function mount(root: HTMLElement, stage: Stage, level: Level, layerOn: (parent: 
   const dared = target === undefined ? undefined : h('li', { class: 'dared' }, h('i', { 'aria-hidden': 'true' }), h('span', {}, `Challenge: ${dare!.say(amount(dareControl!, target))}`));
   const list = h('ol', { class: 'goals', 'aria-label': 'Goals' }, dared, ...goals.values());
   top.append(list, h('div', { class: 'tools' }, layer, walk, why, single));
-  root.append(pins.root, h('footer', { class: 'play-bottom' }, headline, after, dock.root, question && shotBox.root), guide.root);
+  root.append(pins.root, h('footer', { class: 'play-bottom' }, h('div', { class: 'said' }, headline, legend), after, dock.root, question && shotBox.root), guide.root);
   offerNext();
 
   // Only for someone's very first level, and not when a friend sent them here to do something else.
@@ -203,7 +205,7 @@ function mount(root: HTMLElement, stage: Stage, level: Level, layerOn: (parent: 
     dock.busy(true);
     hints?.hide();
     root.dataset.tried = '';
-    headline.textContent = '';
+    headline.textContent = legend.textContent = '';
     after.replaceChildren();
     scene.run();
     stage.wake();
@@ -211,6 +213,8 @@ function mount(root: HTMLElement, stage: Stage, level: Level, layerOn: (parent: 
 
   function finish(result: Result) {
     running = false;
+    const beat = scene.beat?.();
+    legend.textContent = beat ? `One mark every ${beat}` : '';
     if (shot) return settle(result.headline);
     dock.busy(false);
     const fresh = result.met.filter((id) => !goalsMet(level.id).has(id));
@@ -249,7 +253,7 @@ function mount(root: HTMLElement, stage: Stage, level: Level, layerOn: (parent: 
     root.dataset.shot = '';
     single!.setAttribute('aria-pressed', 'true');
     brief.replaceChildren(...withSymbols(shot.text));
-    headline.textContent = '';
+    headline.textContent = legend.textContent = '';
     after.replaceChildren();
     values = { ...Object.fromEntries(level.controls.map(({ id, start }) => [id, start])), ...shot.given };
     scene.set(values);
@@ -296,7 +300,7 @@ function mount(root: HTMLElement, stage: Stage, level: Level, layerOn: (parent: 
     delete root.dataset.shot;
     single!.setAttribute('aria-pressed', 'false');
     brief.textContent = level.brief;
-    headline.textContent = '';
+    headline.textContent = legend.textContent = '';
     after.replaceChildren();
     values = own;
     scene.set(values);

@@ -37,6 +37,7 @@ export default defineLevel({
       {
         title: 'Gravity turns it back',
         text: 'Gravity acts at the center of mass, a distance *d* below the pivot. Pulled to one side, it makes a torque that swings the shape back.',
+        sheet: ['torque'],
         math: 'τ = -Mgd sin θ',
         view: 'shape',
         values: SHOW,
@@ -51,7 +52,8 @@ export default defineLevel({
       {
         title: 'Torque against inertia',
         text: 'For small swings, sin θ is close to θ. Then the angle obeys the same equation as a mass on a spring, and the period falls straight out.',
-        math: 'T = 2π sqrt{I/{Mgd}}',
+        sheet: ['angularNewton', 'physicalPendulum'],
+        math: 'I {d^2 θ}/{dt^2} = -Mgdθ',
         view: 'both',
         values: SHOW,
         at: 0.1,
@@ -68,7 +70,8 @@ export default defineLevel({
       {
         title: 'The hoop',
         text: 'Hung from its rim, a hoop gets *MR²* for its shape and *MR²* more for being off-center. That makes it match a string as long as its whole diameter.',
-        math: 'I/{Md} = {2R^2}/R = 2R',
+        sheet: ['parallelAxis'],
+        math: ['I = MR^2 + MR^2', 'I/{Md} = {2R^2}/R = 2R'],
         view: 'shape',
         values: { shape: 1, size: 0.3 },
         at: 0,
@@ -76,6 +79,8 @@ export default defineLevel({
       {
         title: 'Any shape at all',
         text: 'Find *I* around the pivot and the distance to the center of mass. The mass always cancels, so only the shape and the size are left.',
+        sheet: ['pendulum'],
+        math: 'ℓ = I/{Md}',
         view: 'both',
         values: { shape: 2, size: 0.4 },
         at: 0.1,

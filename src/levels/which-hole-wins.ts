@@ -33,7 +33,8 @@ export default defineLevel({
       {
         title: 'Depth makes pressure',
         text: 'The water above the hole presses on the water at the hole. The deeper the hole, the harder the push.',
-        math: 'P = ρgh',
+        sheet: ['depth'],
+        math: 'P = P_0 + ρg(H - y)',
         view: 'hole',
         values: SHOW,
         at: 1,
@@ -47,7 +48,8 @@ export default defineLevel({
       {
         title: 'As fast as if it had fallen',
         text: 'Water leaves the hole at the same speed as a stone dropped from the surface to the hole. Pressure does the same job as falling.',
-        math: 'v = sqrt{2g(H - y)}',
+        sheet: ['bernoulli'],
+        math: ['ρg(H - y) = 1/2 ρv^2', 'v = sqrt{2g(H - y)}'],
         view: 'hole',
         values: SHOW,
         at: 1,
@@ -55,7 +57,8 @@ export default defineLevel({
       {
         title: 'Then it’s just a projectile',
         text: 'Outside, gravity is the only force. A higher hole gives the water more time in the air.',
-        math: 't = sqrt{2y/g}',
+        sheet: ['position'],
+        math: ['y = 1/2 gt^2', 't = sqrt{{2y}/g}'],
         view: 'drop',
         values: SHOW,
         at: 0.2,
@@ -64,7 +67,7 @@ export default defineLevel({
       {
         title: 'The best of both',
         text: 'Multiply speed by time and *g* drops out. The product is biggest when the hole is halfway up. Then the jet lands as far away as the water is deep.',
-        math: 'R = 2 sqrt{y(H - y)}',
+        math: 'R = vt = 2 sqrt{y(H - y)}',
         view: 'all',
         values: SHOW,
         at: 1,
@@ -72,6 +75,7 @@ export default defineLevel({
       {
         title: 'Twins',
         text: 'A hole 0.4 m from the top and a hole 0.4 m from the bottom land in the same place. One has speed, the other has time.',
+        math: '2 sqrt{(1.6)(0.4)} = 2 sqrt{(0.4)(1.6)}',
         view: 'all',
         values: { hole: 1.6, water: 2, dish: 1.6 },
         at: 1,

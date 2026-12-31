@@ -42,7 +42,7 @@ export default defineLevel({
       {
         title: 'Only what’s inside counts',
         text: 'Gauss’s law ties the flux through a closed surface to the charge inside it. The pale charges are outside the yellow surface, and their pushes on it cancel out exactly.',
-        math: '∮ E · dA = {Q_"in"}/ε_0',
+        sheet: ['gauss'],
         view: 'ball',
         values: SHOW,
         at: 1,
@@ -64,7 +64,8 @@ export default defineLevel({
       {
         title: 'Inside the plastic',
         text: 'The charge inside grows with volume, as *r*³. The area only grows as *r*². So the field climbs in a straight line from zero at the center.',
-        math: 'E = {Q r}/{4πε_0 R^3}',
+        sheet: ['chargeDensity'],
+        math: ['Q_"in" = Q r^3/R^3', 'E = {Q r}/{4πε_0 R^3}'],
         view: 'graph',
         values: { ...SHOW, r: 10 },
         at: 0.4,
@@ -82,7 +83,7 @@ export default defineLevel({
       {
         title: 'Metal pushes it all to the skin',
         text: 'Charge in metal can move. If there were any field inside, it would keep moving until the field was gone. It ends up on the surface, with nothing at all inside.',
-        math: 'E = 0',
+        math: 'Q_"in" = 0  "so"  E = 0',
         view: 'ball',
         values: { kind: 1, charge: 6, r: 7 },
         at: 1,

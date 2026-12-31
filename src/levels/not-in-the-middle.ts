@@ -45,6 +45,7 @@ export default defineLevel({
       {
         title: 'One thin slice',
         text: 'Density here means mass per meter. A slice of width *dx* is so thin that its density hardly changes, so its mass is just density times width.',
+        sheet: ['lineDensity'],
         math: 'dm = λ(x) dx',
         view: 'slice',
         values: SHOW,
@@ -67,7 +68,8 @@ export default defineLevel({
       {
         title: 'Weigh each slice by where it is',
         text: 'The balance point is the average position of the mass. Multiply each slice by its *x*, add them all, and divide by the total.',
-        math: 'x_"cm" = 1/M ∫ x dm',
+        sheet: ['centerOfMass'],
+        math: 'x_"cm" = 1/M ∫_0^L xλ dx',
         view: 'rod',
         values: SHOW,
         at: 0,

@@ -60,6 +60,7 @@ export default defineLevel({
       {
         title: 'Charge never gets used up',
         text: 'Follow the current. All of it goes through lamp A, then it splits. What reaches the split is what leaves it, so B and C get half each.',
+        sheet: ['current'],
         math: 'I_A = I_B + I_C',
         view: 'split',
         values: SHOW,
@@ -74,7 +75,8 @@ export default defineLevel({
       {
         title: 'Half the current, a quarter of the light',
         text: 'Brightness follows power, and power goes with the current squared. With equal lamps, A gives four times the light of B.',
-        math: 'P = I^2 R',
+        sheet: ['electricPower', 'ohm'],
+        math: 'P = I(IR) = I^2 R',
         view: 'board',
         values: SHOW,
         at: 1,
@@ -90,6 +92,8 @@ export default defineLevel({
       {
         title: 'In a line: shared voltage',
         text: 'One path means one current through all three, so equal lamps match. But they split the battery’s voltage three ways, so they’re dim.',
+        sheet: ['series'],
+        math: 'I = V/{R + R + R} = V/{3R}',
         view: 'board',
         values: { wiring: 0, resistance: 10, voltage: 9 },
         at: 1,
@@ -97,7 +101,8 @@ export default defineLevel({
       {
         title: 'Side by side: full voltage each',
         text: 'Every lamp connects straight to the battery, so each one is as bright as if it were alone. The battery supplies three times the current to do it.',
-        math: 'P = V^2/R',
+        sheet: ['parallel'],
+        math: ['P = V^2/R', 'R_"all" = R/3'],
         view: 'board',
         values: { wiring: 1, resistance: 10, voltage: 9 },
         at: 1,

@@ -35,7 +35,8 @@ export default defineLevel({
       {
         title: 'The arms only pull inward',
         text: 'Each weight goes in a circle because the arm pulls it toward the axis. That pull aims straight at the axis, so it has no lever arm and makes no torque.',
-        math: 'τ = 0',
+        sheet: ['torque', 'angularImpulse'],
+        math: 'τ = 0  "so"  ΔL = 0',
         view: 'weight',
         values: SHOW,
         at: 0,
@@ -49,6 +50,7 @@ export default defineLevel({
       {
         title: 'Easier to turn',
         text: 'Rotational inertia depends on distance squared. Bring the weights from 0.7 m to 0.25 m and it drops to a third.',
+        sheet: ['inertia'],
         math: 'I = I_0 + 2mr^2',
         view: 'whole',
         values: SHOW,
@@ -58,6 +60,7 @@ export default defineLevel({
       {
         title: 'So the spin has to rise',
         text: 'Angular momentum is inertia times spin, and it can’t change. A third of the inertia means three times the spin.',
+        sheet: ['angularMomentum'],
         math: 'I_1 ω_1 = I_2 ω_2',
         view: 'whole',
         values: SHOW,
@@ -66,6 +69,8 @@ export default defineLevel({
       {
         title: 'Where the extra energy comes from',
         text: 'The spinning skater has more kinetic energy than before. The arms had to pull the weights inward against their tendency to fly off, and that pull did work.',
+        sheet: ['spinEnergy'],
+        math: 'K = 1/2 Iω^2 = L^2/{2I}',
         view: 'weight',
         values: SHOW,
         at: 0,

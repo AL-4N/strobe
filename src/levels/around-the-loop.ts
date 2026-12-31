@@ -34,8 +34,9 @@ export default defineLevel({
     default: [
       {
         title: 'The gas pushes the piston up',
-        text: 'Gas pressure pushes up on the piston. Its load pushes down just as hard, so it rises smoothly. Force times distance is the work the gas does.',
-        math: 'W = P ΔV',
+        text: 'Gas pressure pushes up on the piston. Its load pushes down just as hard, so it rises smoothly. The equation sheet counts work done on the gas, which is why it has a minus sign. The work done by the gas is the same size, but positive.',
+        sheet: ['pressure', 'gasWork'],
+        math: 'W_"by gas" = PΔV',
         view: 'piston',
         values: SHOW,
         at: 0.12,
@@ -44,6 +45,7 @@ export default defineLevel({
       {
         title: 'Work is area',
         text: 'On this graph, pressure times change in volume is the area under the line. This is the work done on the way up.',
+        math: 'W_"up" = P_1 (V_2 - V_1)',
         view: 'graph',
         values: SHOW,
         at: LONG / TIME,
@@ -51,6 +53,8 @@ export default defineLevel({
       {
         title: 'Coming back costs less',
         text: 'First the gas cools with the piston held still, and the pressure drops. Now pushing the piston back down takes less work than the gas gave on the way up.',
+        sheet: ['idealGas'],
+        math: 'W_"back" = P_2 (V_2 - V_1)',
         view: 'piston',
         values: SHOW,
         at: 0.65,
@@ -58,6 +62,7 @@ export default defineLevel({
       {
         title: 'What’s left is inside the loop',
         text: 'Work out minus work in is the area inside the rectangle. Here that is 150 kPa times 2 L, or 300 J.',
+        sheet: ['firstLaw', 'gasEnergy'],
         math: 'W_"net" = (P_1 - P_2)(V_2 - V_1)',
         view: 'graph',
         values: SHOW,
@@ -72,6 +77,7 @@ export default defineLevel({
       {
         title: 'Backward, it’s a refrigerator',
         text: 'Go up at low pressure and come back at high pressure. Now you put work in, and the gas carries heat from the cold side to the hot side.',
+        math: 'W_"net" < 0',
         view: 'graph',
         values: { out: 100, back: 250, big: 3 },
         at: 1,

@@ -29,6 +29,7 @@ export default defineLevel({
       {
         title: 'The clock is shared',
         text: 'Both carts leave together and touch at one moment, so they travel for the same time. Red is twice as fast, so it covers twice the distance: 8 m against 4 m.',
+        sheet: ['position'],
         math: 't = d_1/v_1 = d_2/v_2',
         view: 'both',
         values: SHOW,
@@ -44,7 +45,8 @@ export default defineLevel({
       {
         title: 'Steady speed, balanced forces',
         text: 'Up close, the bench holds the cart up exactly as hard as gravity pulls it down. Nothing pushes it forward, and nothing needs to. Steady motion carries on by itself.',
-        math: 'a = 0',
+        sheet: ['newton'],
+        math: '∑ F = F_N - mg = 0  "so"  a = 0',
         view: 'blue',
         values: SHOW,
         at: 0.45,
@@ -52,7 +54,7 @@ export default defineLevel({
       {
         title: 'The gap closes at both speeds',
         text: 'Sit on the blue cart and red comes at you at *v₁ + v₂*. Divide the starting gap by that and you have the time.',
-        math: 't = D/{v_1 + v_2}',
+        math: ['D = v_1 t + v_2 t', 't = D/{v_1 + v_2}'],
         view: 'gap',
         values: SHOW,
         at: 0.7,
