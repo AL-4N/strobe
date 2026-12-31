@@ -9,6 +9,7 @@
  */
 export function toMathML(source: string): string {
   let i = 0;
+  let raised = false;
 
   function row(end?: string): string {
     let out = '';
@@ -27,7 +28,8 @@ export function toMathML(source: string): string {
     const top = scripted();
     if (source[i] !== '/') return top;
     i++;
-    return `<mfrac>${top}${scripted()}</mfrac>`;
+    // A stacked fraction up in an exponent is too small to read, so books use a slash there.
+    return raised ? `${top}<mo lspace="0" rspace="0">/</mo>${scripted()}` : `<mfrac>${top}${scripted()}</mfrac>`;
   }
 
   function scripted(): string {
@@ -35,8 +37,11 @@ export function toMathML(source: string): string {
     let sub = '';
     let sup = '';
     while (source[i] === '_' || source[i] === '^') {
-      if (source[i++] === '_') sub = atom();
+      const [low, outer] = [source[i++] === '_', raised];
+      raised = true;
+      if (low) sub = atom();
       else sup = atom();
+      raised = outer;
     }
     if (sub && sup) return `<msubsup>${base}${sub}${sup}</msubsup>`;
     if (sub) return `<msub>${base}${sub}</msub>`;

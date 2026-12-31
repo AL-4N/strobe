@@ -37,3 +37,8 @@ test('a minus sign hugs what follows when nothing comes before it', () => {
   expect(toMathML('a - b')).toBe('<mi>a</mi><mo>−</mo><mi>b</mi>');
   expect(toMathML('mg - (-v)')).toContain('<mo>−</mo><mo stretchy="false">(</mo><mo form="prefix">−</mo>');
 });
+
+test('a fraction in an exponent uses a slash, and one beside it still stacks', () => {
+  expect(toMathML('e^{-t/{RC}}')).toBe('<msup><mi>e</mi><mrow><mo form="prefix">−</mo><mi>t</mi><mo lspace="0" rspace="0">/</mo><mrow><mi>R</mi><mi>C</mi></mrow></mrow></msup>');
+  expect(toMathML('x^2/r')).toContain('<mfrac>');
+});
