@@ -374,6 +374,8 @@ function mount(root: HTMLElement, stage: Stage, level: Level, layerOn: (parent: 
   /** While looking around, dragging turns the scene instead of aiming. */
   function toggleWalk() {
     walking = !walking;
+    // A one-shot keeps its question there.
+    if (!shot) brief.replaceChildren(...(walking ? ['Drag to turn the scene', h('span', { class: 'keyed' }, ', or use the arrow keys'), '.'] : [level.brief]));
     walk.setAttribute('aria-pressed', String(walking));
     stage.canvas.toggleAttribute('data-walking', walking);
     stage.walk(walking);
@@ -399,14 +401,23 @@ function mount(root: HTMLElement, stage: Stage, level: Level, layerOn: (parent: 
   for (const type of ['pointerup', 'pointercancel'] as const) {
     stage.canvas.addEventListener(type, () => (dragging = false), { signal });
   }
+  // After a click, a button keeps the focus and would take the space bar for itself. Someone
+  // using the mouse means the run, and only someone who tabbed there means the button.
+  let tabbed = false;
+  root.addEventListener('pointerdown', () => (tabbed = false), { signal, capture: true });
   addEventListener('keydown', (event) => {
+    if (event.key === 'Tab') tabbed = true;
     if (event.key === 'Escape') guide.close();
     const typing = event.target instanceof HTMLInputElement;
     if (step && !typing && event.key === 'ArrowRight') guide.turn(1);
     if (step && !typing && event.key === 'ArrowLeft') guide.turn(-1);
-    const onControl = (event.target as Element).closest?.('a, button, input, [role="dialog"]');
+    const target = event.target as HTMLElement;
+    const spare = target.matches?.(tabbed ? 'input[type="range"]' : 'input[type="range"], .nudge, .picker button, .quiet');
+    const onControl = target.closest?.('[role="dialog"]') || (!spare && target.closest?.('a, button, input'));
     if ((event.key === ' ' || event.key === 'Enter') && !onControl && !event.repeat) {
       event.preventDefault();
+      // Some browsers still press a focused button when the key comes back up.
+      if (target.matches?.('button')) target.blur();
       if (shot) shotBox.focus();
       else run();
     }

@@ -1,6 +1,6 @@
 import { clamp } from '../physics/constants.ts';
 import type { Control, Level, Readout, Values } from '../levels/types.ts';
-import { h } from './dom.ts';
+import { h, key } from './dom.ts';
 
 interface Actions {
   change(values: Values): void;
@@ -16,13 +16,15 @@ export function amount({ unit, step }: Pick<Control, 'unit' | 'step'>, value: nu
 /** Sliders, live readouts and the main button. */
 export function controlDock(level: Level, start: Values, { change, run }: Actions) {
   const sliders = level.controls.map((control) => (control.names ? picker : slider)(control, start[control.id]!, change));
-  const button = h('button', { type: 'button', class: 'go', onclick: run }, level.verb);
+  const button = h('button', { type: 'button', class: 'go', 'aria-keyshortcuts': 'Space', onclick: run }, level.verb, key('Space'));
   const readings = h('dl', { class: 'readouts' });
   const actions = h('div', { class: 'actions' }, button);
+  const root = h('div', { class: 'dock', 'data-controls': sliders.length }, ...sliders.map((item) => item.root), readings, actions);
   const rows: { value: HTMLElement; bar: HTMLElement }[] = [];
+  let held: HTMLElement | undefined;
 
   return {
-    root: h('div', { class: 'dock', 'data-controls': sliders.length }, ...sliders.map((item) => item.root), readings, actions),
+    root,
     actions,
     show(values: Values) {
       for (const item of sliders) item.show(values[item.id]!);
@@ -30,7 +32,11 @@ export function controlDock(level: Level, start: Values, { change, run }: Action
     busy(on: boolean) {
       // Not `disabled`, which would throw keyboard focus off the button.
       button.setAttribute('aria-disabled', String(on));
+      const focused = document.activeElement as HTMLElement;
+      if (on) held = root.contains(focused) && focused.matches(':focus-visible') ? focused : undefined;
       for (const item of sliders) item.busy(on);
+      // The sliders do get disabled, so give the focus back to one that was started from.
+      if (!on && document.activeElement === document.body) held?.focus({ preventScroll: true });
     },
     read(readouts: Readout[]) {
       readouts.forEach(({ label, value, amount, signed }, i) => {

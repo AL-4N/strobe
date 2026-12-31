@@ -2,7 +2,7 @@ import type { CourseId } from '../courses/types.ts';
 import { kinds, type Kind } from '../levels/forces.ts';
 import { printed } from '../levels/sheet.ts';
 import type { Ask, Step } from '../levels/types.ts';
-import { h, withSymbols } from './dom.ts';
+import { h, key, withSymbols } from './dom.ts';
 import { toMathML } from './math.ts';
 
 interface Watch {
@@ -28,12 +28,12 @@ export function tour(steps: Step[], course: CourseId, watch: Watch) {
   const title = h('h2', { id: 'tour-title', tabindex: -1 });
   const body = h('div', { class: 'step-body' });
   const hint = h('p', { class: 'hint', role: 'status' });
-  const back = h('button', { type: 'button', class: 'step-back', onclick: () => go(index - 1) }, 'Back');
+  const back = h('button', { type: 'button', class: 'step-back', onclick: () => go(index - 1), 'aria-keyshortcuts': 'ArrowLeft' }, key('←'), 'Back');
   const next = h('button', { type: 'button', class: 'step-next', onclick: () => (index === steps.length - 1 ? close() : go(index + 1)) });
   const root = h(
     'aside',
     { class: 'note', role: 'dialog', 'aria-labelledby': 'tour-title', hidden: true },
-    h('button', { type: 'button', class: 'note-close', 'aria-label': 'Close', onclick: close }, '×'),
+    h('button', { type: 'button', class: 'note-close', 'aria-label': 'Close', 'aria-keyshortcuts': 'Escape', onclick: close }, key('Esc'), '×'),
     h('div', { class: 'step' }, count, title, body, hint),
     h('div', { class: 'step-nav' }, back, next),
   );
@@ -59,7 +59,7 @@ export function tour(steps: Step[], course: CourseId, watch: Watch) {
     };
     body.replaceChildren(...(step.ask ? [question(step.ask, reveal)] : []), answer);
     back.hidden = index === 0;
-    next.textContent = index === steps.length - 1 ? 'Try it yourself' : 'Next';
+    next.replaceChildren(...(index === steps.length - 1 ? ['Try it yourself'] : ['Next', key('→')]));
     root.querySelector('.step')!.scrollTop = 0;
     watch.show(step);
     title.focus({ preventScroll: true });
