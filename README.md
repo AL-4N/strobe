@@ -31,6 +31,19 @@ Three of the mechanics levels appear in both Physics 1 and Physics C, with calcu
 
 Everything also has a sound: the ball lands, the track hums, the breaker clacks. The browser makes the sounds itself, and there's a mute button on every level.
 
+## Keys
+
+The game shows these beside what they do, on anything with a mouse.
+
+| Key | What it does |
+| --- | --- |
+| Space or Enter | Runs the level. In a one shot, Enter sends your answer. |
+| ← → | In "Why it works", the last step and the next one. |
+| Esc | Closes "Why it works". |
+| ← ↑ ↓ → | In "Look around", turns the scene. |
+
+Tab reaches everything else, and the arrow keys move a slider once you're on it.
+
 ## Run it
 
 Needs Node 22.19 or newer.

@@ -539,6 +539,8 @@
 .actions {
   display: grid;
   gap: 0.6rem;
+  /* The sliders give way before the button's name does. */
+  min-width: max-content;
 }
 
 .go {
@@ -547,6 +549,7 @@
   font-size: 1.5rem;
   font-weight: 800;
   line-height: 1;
+  white-space: nowrap;
   color: var(--off);
   background: var(--on);
   border: 0;
@@ -569,7 +572,46 @@
   cursor: default;
 }
 
+/* Key caps. A touch screen has no use for them. */
+kbd,
+.keyed {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .keyed {
+    display: inline;
+  }
+
+  kbd {
+    display: inline-block;
+    min-width: 1.9em;
+    margin-left: 0.75em;
+    padding: 0.25em 0.5em 0.3em;
+    font: 600 0.875rem/1 'Gabarito Variable', system-ui, sans-serif;
+    text-align: center;
+    vertical-align: 0.12em;
+    border: 1.5px solid;
+    border-radius: 0.4em;
+  }
+
+  .step-back kbd {
+    margin: 0 0.75em 0 0;
+  }
+
+  .note-close kbd {
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    margin: 0;
+    translate: 0 -50%;
+  }
+}
+
 .next {
+  /* As wide as the button, however long the next level's name is. */
+  width: 0;
+  min-width: 100%;
   order: -1;
   padding-block: 0.4rem;
   text-align: center;
@@ -919,7 +961,7 @@
   }
 }
 
-@container bar (max-width: 58rem) {
+@container bar (max-width: 60.5rem) {
   .dock,
   .dock[data-controls='3'] {
     grid-template-columns: 1fr 1fr;

@@ -27,6 +27,9 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   return element;
 }
 
+/** A key cap beside what the key does. Only shown to people with a mouse, who most likely have a keyboard too. */
+export const key = (name: string) => h('kbd', { 'aria-hidden': 'true' }, name);
+
 export const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Text between asterisks is a physics symbol: "the loop is *2R* tall". */

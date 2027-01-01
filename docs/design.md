@@ -9,6 +9,7 @@
 - **One shot is for people who want a problem.** It's the same level with the numbers filled in and the slider taken away. You choose to go there, it unlocks nothing, and a wrong answer still gets a run, because seeing it miss is the feedback.
 - **Challenges are between friends.** A link carries the target. There are no accounts, no leaderboard and nothing to keep up.
 - **The first minute is taught in the level itself.** Three short hints point at the sliders, the button and the goals, once, on the first visit only.
+- **Keys are shown where they work.** A small key cap sits on the button it presses, and only for people with a mouse, who most likely have a keyboard. Space always means the run, even straight after a click somewhere else. Someone who tabbed to a button gets that button.
 - **The explanation waits to be asked for.** "Why it works" is always there and never pops up.
 - **The explanation is played, not read.** The camera moves in, the run stops at the moment that matters, and the forces appear on the object itself. Each step says one thing in two or three sentences.
 - **Formulas come from the exam's own sheet.** A step shows the ones it starts from exactly as the course's AP equation sheet prints them, set apart from what they turn into here. Anything outside that panel is something the player has to be able to work out.

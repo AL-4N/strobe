@@ -1,5 +1,5 @@
 import type { Control } from '../levels/types.ts';
-import { h } from './dom.ts';
+import { h, key } from './dom.ts';
 
 interface Actions {
   /** The player has committed to a number. */
@@ -28,7 +28,7 @@ export function shotDock(verb: string, { answer, another }: Actions) {
   const label = h('label', { for: 'reply' });
   const unit = h('span', { class: 'reply-unit' });
   const note = h('p', { id: 'reply-note', class: 'reply-note', role: 'alert' });
-  const go = h('button', { type: 'submit', class: 'go' }, verb);
+  const go = h('button', { type: 'submit', class: 'go' }, verb, key('Enter'));
   const more = h('button', { type: 'button', class: 'go', hidden: true, onclick: another }, 'New numbers');
   const root = h('form', { class: 'shot', hidden: true }, h('div', { class: 'reply-box' }, label, h('div', { class: 'reply-line' }, input, unit), note), go, more);
 
